@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Administration — DIGITAL WORLD</title>
+<style>
+:root{--bg:#f3f5fb;--sf:#fff;--tx:#0e1530;--mu:#5a6385;--bd:#dfe3f1;--ac:#0f2a6b;--gd:#c8932a}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1026;--sf:#121a38;--tx:#eef0fa;--mu:#a1a9cc;--bd:#25305c;--ac:#7b9bff;--gd:#e2b04a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:980px;margin:auto;padding:18px}h1{font:700 24px Georgia,serif;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+input,select,textarea{font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);width:100%;margin:4px 0 10px}
+.btn{border:0;border-radius:9px;padding:9px 15px;font:600 14px inherit;font-family:inherit;background:var(--gd);color:#1a1200;cursor:pointer;text-decoration:none;display:inline-block;margin:2px 4px 2px 0}.btn.o{background:transparent;border:1.5px solid var(--bd);color:var(--tx)}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.tabs button{border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:8px 14px;border-radius:99px;cursor:pointer;font:600 14px inherit}.tabs .on{background:var(--ac);color:#fff}
+.mu{color:var(--mu);font-size:13px}.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--bd)}.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+</style></head><body><main id="m"></main>
+<script>
+const SB="https://uovmmgfivqwdbvhtvykq.supabase.co",KEY="sb_publishable_NMaw8s0lm_Z1capmUmYlmw_cwwDBA38";
+const ST={nouvelle:"Nouvelle commande",attente_confirmation:"En attente de confirmation",confirmee:"Confirmée",en_cours:"En cours de réalisation",attente_validation_client:"En attente de validation du client",terminee:"Terminée",annulee:"Annulée"};
+const SV={sites:"Création de sites",social:"Réseaux sociaux",design:"Design graphique",saas:"Solutions SaaS"};
+let tok=null,tab="commandes",D={c:[],m:[],cl:[]};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api=(p,o={})=>fetch(SB+p,{...o,headers:{apikey:KEY,Authorization:"Bearer "+(tok||KEY),"Content-Type":"application/json",Prefer:"return=minimal",...(o.headers||{})}});
+const fd=d=>new Date(d).toLocaleString("fr-FR");
+function login(msg=""){m.innerHTML=`<div class="card" style="max-width:380px;margin:60px auto"><h1>Administration</h1><p class="mu">Accès réservé à DIGITAL WORLD.</p><input id="e" type="email" placeholder="E-mail"><input id="p" type="password" placeholder="Mot de passe"><button class="btn" onclick="auth('token?grant_type=password')">Se connecter</button><button class="btn o" onclick="auth('signup')">Créer le compte administrateur</button><p class="mu" id="msg">${esc(msg)}</p></div>`}
+async function auth(k){const r=await fetch(SB+"/auth/v1/"+k,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email:e.value,password:p.value})});const j=await r.json();
+ if(!r.ok)return msg.textContent=j.msg||j.error_description||"Échec de connexion.";
+ if(!j.access_token)return msg.textContent="Compte créé. Confirmez votre e-mail (message de Supabase), puis connectez-vous.";
+ tok=j.access_token;try{sessionStorage.setItem("dwt",tok)}catch(x){}start()}
+async function start(){const r=await api("/rest/v1/rpc/devenir_admin",{method:"POST",body:"{}"});if(!r.ok||(await r.json())!==true){tok=null;try{sessionStorage.removeItem("dwt")}catch(x){}return login("Accès refusé : ce compte n’est pas administrateur.")}load()}
+async function load(){const q=p=>api(p).then(r=>r.json());
+ [D.c,D.m,D.cl]=await Promise.all([q("/rest/v1/commandes?select=*,clients(nom,entreprise,email,whatsapp)&order=created_at.desc"),q("/rest/v1/messages?select=*&order=created_at.desc"),q("/rest/v1/clients?select=*&order=created_at.desc")]);view()}
+function view(){const n=D.c.filter(x=>x.statut=="nouvelle").length,u=D.m.filter(x=>!x.lu).length;
+ m.innerHTML=`<div class="top"><h1>DIGITAL WORLD — Admin</h1><div><button class="btn o" onclick="load()">Actualiser</button><button class="btn o" onclick="tok=null;try{sessionStorage.clear()}catch(x){};login()">Déconnexion</button></div></div>
+ <div class="tabs">${[["commandes",`Commandes (${D.c.length}${n?", "+n+" nouvelles":""})`],["messages",`Messages (${D.m.length}${u?", "+u+" non lus":""})`],["clients",`Clients (${D.cl.length})`]].map(a=>`<button class="${a[0]==tab?"on":""}" onclick="tab='${a[0]}';view()">${a[1]}</button>`).join("")}</div>${tab=="commandes"?cmd():tab=="messages"?msgs():cls()}`}
+const digits=s=>String(s||"").replace(/\D/g,"");
+function cmd(){return D.c.map(o=>{const c=o.clients||{};const txt=`Bonjour ${c.nom||""}, concernant votre commande ${o.numero} (DIGITAL WORLD) : `;
+ return `<div class="card"><b>${esc(o.numero)}</b> <span class="tag">${esc(ST[o.statut])}</span> <span class="mu">${fd(o.created_at)}</span>
+ <p><b>${esc(c.nom)}</b>${c.entreprise?" — "+esc(c.entreprise):""}<br><span class="mu">${esc(c.email)} · ${esc(c.whatsapp)}</span></p>
+ <p><b>${esc(SV[o.service_slug]||o.service_slug)}</b> · formule : ${esc(o.formule_slug||"—")}${o.solution_saas?" · "+esc(o.solution_saas):""}<br>${esc(o.besoin)}<br><span class="mu">Budget : ${esc(o.budget||"—")} · Délai : ${esc(o.delai||"—")}</span></p>
+ <div class="grid"><label>Statut<select onchange="upd(${o.id},{statut:this.value})">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k==o.statut?"selected":""}>${v}</option>`).join("")}</select></label>
+ <label>Paiement (confirmé manuellement)<select onchange="upd(${o.id},{paiement_statut:this.value})">${[["non_paye","Non payé"],["paye","Payé"],["rembourse","Remboursé"]].map(([k,v])=>`<option value="${k}" ${k==o.paiement_statut?"selected":""}>${v}</option>`).join("")}</select></label></div>
+ <label>Retour / notes pour le client<textarea id="n${o.id}" rows="2">${esc(o.notes_admin)}</textarea></label>
+ <button class="btn o" onclick="upd(${o.id},{notes_admin:document.getElementById('n${o.id}').value})">Enregistrer la note</button>
+ <a class="btn" target="_blank" rel="noopener" href="#" data-t="${esc(txt)}" onclick="this.href='https://wa.me/${digits(c.whatsapp)}?text='+encodeURIComponent(this.dataset.t+document.getElementById('n${o.id}').value)">Répondre sur WhatsApp</a>
+ <a class="btn o" href="#" data-t="${esc(txt)}" data-s="${esc("Votre commande "+o.numero)}" onclick="this.href='mailto:${esc(c.email)}?subject='+encodeURIComponent(this.dataset.s)+'&body='+encodeURIComponent(this.dataset.t+document.getElementById('n${o.id}').value)">Répondre par e-mail</a></div>`}).join("")||'<p class="mu">Aucune commande pour le moment.</p>'}
+function msgs(){return D.m.map(o=>`<div class="card"><b>${esc(o.nom)}</b> ${o.lu?"":'<span class="tag">Non lu</span>'} <span class="mu">${fd(o.created_at)}</span><br><span class="mu">${esc(o.email)}</span><p>${esc(o.message)}</p>
+ <button class="btn o" onclick="upd(${o.id},{lu:${!o.lu}},'messages')">${o.lu?"Marquer non lu":"Marquer lu"}</button><a class="btn" href="mailto:${esc(o.email)}?subject=${encodeURIComponent("Re: votre message — DIGITAL WORLD")}">Répondre par e-mail</a></div>`).join("")||'<p class="mu">Aucun message.</p>'}
+function cls(){return D.cl.map(c=>`<div class="card"><b>${esc(c.nom)}</b>${c.entreprise?" — "+esc(c.entreprise):""}<br><span class="mu">${esc(c.email)} · ${esc(c.whatsapp)} · ${fd(c.created_at)}</span></div>`).join("")||'<p class="mu">Aucun client.</p>'}
+async function upd(id,b,t="commandes"){const r=await api(`/rest/v1/${t}?id=eq.${id}`,{method:"PATCH",body:JSON.stringify(b)});if(!r.ok)alert("Modification impossible.");await load()}
+try{tok=sessionStorage.getItem("dwt")}catch(x){}tok?start():login();
+</script></body></html>
