@@ -15,6 +15,12 @@ input,select,textarea{font:inherit;padding:9px 11px;border:1px solid var(--bd);b
 .tile b{display:block;font-size:17px}.tile span{color:var(--mu);font-size:13px}.tile i{font-style:normal;font-size:26px;display:block}
 .mu{color:var(--mu);font-size:13px}.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--bd)}.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 .big{font:800 28px Georgia,serif;color:var(--ac)}
+
+/* Administration — palette marine et vert citron */
+:root{--bg:#f5f7ef;--sf:#fffef9;--tx:#1c2a35;--mu:#65727a;--bd:#e1e8d9;--ac:#18364a;--gd:#c4dc55}
+@media(prefers-color-scheme:dark){:root{--bg:#101d26;--sf:#192b36;--tx:#f2f5eb;--mu:#b8c4c0;--bd:#30444b;--ac:#d0e47a;--gd:#c4dc55;color-scheme:dark}}
+@media(max-width:600px){main{padding:12px}h1{font-size:19px}.top{align-items:flex-start}.top>div{display:flex;flex-wrap:wrap;gap:4px}.card{padding:13px}.big{font-size:24px}.tiles,.grid{grid-template-columns:minmax(0,1fr)}.btn{min-height:42px}}
+
 </style></head><body><main id="m"></main>
 <script>
 const SB="https://uovmmgfivqwdbvhtvykq.supabase.co",KEY="sb_publishable_NMaw8s0lm_Z1capmUmYlmw_cwwDBA38";
