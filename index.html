@@ -62,6 +62,55 @@ footer{text-align:center;color:var(--mu);font-size:13px;padding:24px}
 @keyframes float{50%{transform:translate(-30px,40px)}}
 .btn{transition:transform .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);box-shadow:0 6px 18px #c8932a55}
 @media(prefers-reduced-motion:reduce){.lg::before,.hero::after,.card{animation:none}}
+
+/* DIGITAL WORLD — identité premium : marine, ivoire et corail */
+:root{
+ --bg:#f7f3eb;--sf:#fffdf8;--tx:#202b3b;--mu:#687386;--bd:#e8dfd2;
+ --ac:#263b55;--gd:#d77b68;--gdt:#a84f43;--hero:#14263d;--herotx:#fffaf2;
+ color-scheme:light;
+}
+:root[data-theme="dark"]{
+ --bg:#111c2b;--sf:#19283a;--tx:#f6f0e6;--mu:#b7c0cb;--bd:#304154;
+ --ac:#d7c7ad;--gd:#e28a78;--gdt:#f0a092;--hero:#0d1928;--herotx:#fffaf2;
+ color-scheme:dark;
+}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]){
+  --bg:#111c2b;--sf:#19283a;--tx:#f6f0e6;--mu:#b7c0cb;--bd:#304154;
+  --ac:#d7c7ad;--gd:#e28a78;--gdt:#f0a092;--hero:#0d1928;--herotx:#fffaf2;
+  color-scheme:dark;
+ }
+}
+body{font-family:Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:.005em}
+header{background:var(--sf);border-bottom:1px solid var(--bd);box-shadow:0 3px 18px rgba(20,38,61,.035)}
+.nav{padding-top:14px;padding-bottom:14px}
+nav a{border-radius:999px;transition:background .2s,color .2s}
+nav a:hover,nav a.on{background:var(--bg);color:var(--ac)}
+.hero{background:var(--hero);color:var(--herotx);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:clamp(34px,6vw,64px) clamp(22px,4vw,42px);box-shadow:0 18px 42px rgba(20,38,61,.12);animation:none}
+.hero h1{letter-spacing:-.025em}
+.hero h1 span{color:#efaa98}
+.hero p{color:#f4eee5;opacity:.9}
+.hero::after{display:none}
+.btn{background:var(--gd);color:#241b19;border-radius:999px;padding:12px 22px;font-weight:700;box-shadow:0 5px 14px rgba(215,123,104,.16)}
+.btn:hover{filter:brightness(1.03);box-shadow:0 8px 20px rgba(215,123,104,.22)}
+.btn.o{background:transparent;border:1px solid currentColor;box-shadow:none}
+.card{border-color:var(--bd);border-radius:18px;box-shadow:0 7px 24px rgba(20,38,61,.045)}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(20,38,61,.075)}
+.price{color:var(--ac)}
+.tabs button{border-radius:999px}
+.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+form,.ok{border-color:var(--bd);border-radius:18px}
+input,select,textarea{border-color:var(--bd);border-radius:12px}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(215,123,104,.25);border-color:var(--gd)}
+.soon{color:var(--gdt);background:rgba(215,123,104,.12)}
+.note{border-color:var(--bd);border-radius:14px}
+.lg{border:1px solid rgba(215,123,104,.32);background:var(--sf)}
+.lg::before{background:conic-gradient(transparent 0 65%,#d77b68 85%,#f3c8bb 100%)}
+.lg::after{background:var(--sf)}
+.logo{animation:none;opacity:1;transform:none}
+.card{animation:none}
+@media(prefers-reduced-motion:reduce){.btn,.card,nav a,.lg::before{transition:none;animation:none}}
+
 </style>
 </head>
 <body>
