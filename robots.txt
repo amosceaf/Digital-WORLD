@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://amosceaf.github.io/Digital-WORLD/sitemap.xml
