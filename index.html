@@ -243,6 +243,68 @@ footer{color:#AEB9C9;border-top:1px solid rgba(244,237,224,.12)}
 }
 @media(prefers-reduced-motion:reduce){.btn,.card,nav a{transition:none}}
 
+
+/* DIGITAL WORLD — finition premium : bleu encre, ivoire doux, corail poudré */
+:root{
+ --bg:#111D32;--sf:#1B2A43;--tx:#F7F3EA;--mu:#C5CCD5;--bd:rgba(247,243,234,.13);
+ --ac:#F7F3EA;--gd:#D98E80;--gdt:#E7A99D;--hero:#0D192D;--herotx:#F7F3EA;
+ color-scheme:dark;
+}
+html,body{background:#111D32;color:#F7F3EA}
+body{
+ background:
+  radial-gradient(ellipse 58% 36% at 50% 22%,rgba(217,142,128,.21),transparent 72%),
+  repeating-linear-gradient(90deg,rgba(247,243,234,.018) 0,rgba(247,243,234,.018) 1px,transparent 1px,transparent 5px),
+  #111D32;
+}
+body::before{background:#111D32}
+header{background:rgba(13,25,45,.97);border-bottom:1px solid rgba(247,243,234,.12)}
+nav a{color:#C5CCD5}
+nav a:hover,nav a.on{color:#FFF9F0;background:rgba(247,243,234,.09)}
+.hero{
+ background:
+  radial-gradient(ellipse 62% 58% at 52% 112%,rgba(217,142,128,.34),transparent 72%),
+  repeating-linear-gradient(90deg,rgba(247,243,234,.022) 0,rgba(247,243,234,.022) 1px,transparent 1px,transparent 5px),
+  #0D192D;
+ border:1px solid rgba(247,243,234,.12);color:#F7F3EA;
+ box-shadow:0 24px 64px rgba(0,0,0,.22)
+}
+.hero h1{color:#FFF9F0}
+.hero h1 span{color:#E5A195}
+.hero p{color:#D5D9DE}
+h2{color:#FFF9F0}
+.sub{color:#C5CCD5}
+.card{background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),#1B2A43;border-color:rgba(247,243,234,.12);color:#F7F3EA}
+.card h3{color:#FFF9F0}
+.card p,.card li,ul{color:#C5CCD5}
+.card:hover{border-color:rgba(217,142,128,.24);box-shadow:0 15px 34px rgba(0,0,0,.18)}
+/* Le corail devient un accent discret : les commandes restent bleu/crème */
+.btn{background:#F0E9DD;color:#14213A;border:1px solid #F0E9DD;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.12);font-weight:700}
+.btn:hover{background:#FFF9F0;border-color:#FFF9F0;box-shadow:0 6px 18px rgba(0,0,0,.18);transform:translateY(-1px)}
+.btn.o{background:transparent;color:#F7F3EA;border:1px solid rgba(247,243,234,.3);box-shadow:none}
+.btn.o:hover{background:rgba(247,243,234,.07);border-color:rgba(247,243,234,.55)}
+/* Corail réservé aux micro-accents, badges et focus */
+.ico,.eyebrow,.accent{color:#E5A195}
+.tabs button{background:#1B2A43;border-color:rgba(247,243,234,.15);color:#F7F3EA}
+.tabs button.on{background:#EDE6DA;border-color:#EDE6DA;color:#17243B}
+input,select,textarea{background:#111D32;border-color:rgba(247,243,234,.18);color:#F7F3EA}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(217,142,128,.22);border-color:#D98E80}
+input::placeholder,textarea::placeholder{color:#9DA9B8}
+.note{background:rgba(247,243,234,.045);border-color:rgba(247,243,234,.12);color:#C5CCD5}
+.soon{background:rgba(217,142,128,.10);color:#E7A99D}
+.lg{background:#1B2A43;border-color:rgba(217,142,128,.22)}
+.lg::before{background:conic-gradient(transparent 0 68%,#D98E80 86%,#F0D0C8 100%)}
+.lg::after{background:#1B2A43}
+footer{color:#AEB9C7;border-color:rgba(247,243,234,.1)}
+.menu-toggle{background:#1B2A43;border-color:rgba(247,243,234,.2);color:#F7F3EA}
+@media(max-width:760px){
+ nav#nav{background:#0D192D;border-color:rgba(247,243,234,.12)}
+ nav#nav a{color:#D5D9DE}
+ nav#nav a.on{background:rgba(247,243,234,.08);color:#FFF9F0}
+ .hero{padding:28px 19px}
+ .hero h1{font-size:clamp(30px,8vw,39px)}
+}
+
 </style>
 </head>
 <body>
@@ -311,6 +373,7 @@ function go(p){const n=document.getElementById("nav"),b=document.getElementById(
 function render(){const p=(location.hash||"#accueil").slice(1),pg=Object.hasOwn(V,p)?p:"accueil";
  document.getElementById("nav").innerHTML=PAGES.map(a=>`<a class="${a[0]==pg?"on":""}" onclick="go('${a[0]}')">${a[1]}</a>`).join("");
  document.getElementById("app").innerHTML=V[pg]();window.scrollTo(0,0)}
+if(window.matchMedia("(max-width:760px)").matches&&location.hash&&location.hash!=="#commander"){history.replaceState(null,"",location.pathname+location.search)}
 addEventListener("hashchange",()=>{if(location.hash!="#commander")step="form";render()});render();
 </script>
 </body>
