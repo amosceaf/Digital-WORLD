@@ -48,6 +48,24 @@ h1,h2,h3,b,label{color:#FFF9F0}
 input,select,textarea{background:#111D32;color:#F7F3EA;border-color:rgba(247,243,234,.18)}
 @media(max-width:600px){main{padding:12px}.card{padding:13px}.btn{min-height:42px}}
 
+
+/* Administration — harmonie avec la palette du site */
+:root{--bg:#F7F4ED;--sf:#FFFDF8;--tx:#202C3B;--mu:#687586;--bd:#E8E1D6;--ac:#203A53;--gd:#D99A8D;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#111D2B;--sf:#1A2B3D;--tx:#F7F2E9;--mu:#B8C2CC;--bd:#344557;--ac:#E7DDCB;--gd:#DFA094;color-scheme:dark}}
+*{transition:border-color .18s ease,box-shadow .18s ease}
+body{background:var(--bg);color:var(--tx)}
+.card,.tile{background:var(--sf);color:var(--tx);border-color:var(--bd)}
+.btn{background:var(--gd);color:#34221F;border-radius:10px;box-shadow:0 3px 9px rgba(183,112,99,.10);transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.btn:hover{background:#E2A69A;transform:translateY(-2px);box-shadow:0 6px 14px rgba(183,112,99,.16)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.o{background:transparent;color:var(--tx);border:1px solid rgba(217,154,141,.42);box-shadow:none}
+.btn.o:hover{background:rgba(217,154,141,.09)}
+.btn.r{background:#B95F56;color:#fff}
+.tile:hover{transform:translateY(-2px);border-color:rgba(196,220,85,.7);box-shadow:0 8px 22px rgba(20,42,67,.07)}
+.big{color:var(--ac)}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(217,154,141,.22);border-color:var(--gd)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
 </style></head><body><main id="m"></main>
 <script>
 const SB="https://uovmmgfivqwdbvhtvykq.supabase.co",KEY="sb_publishable_NMaw8s0lm_Z1capmUmYlmw_cwwDBA38";
