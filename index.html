@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https://uovmmgfivqwdbvhtvykq.supabase.co; connect-src https://uovmmgfivqwdbvhtvykq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: https://uovmmgfivqwdbvhtvykq.supabase.co; connect-src https://uovmmgfivqwdbvhtvykq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>DIGITAL WORLD — Création de sites internet, boutiques en ligne et design graphique</title>
 <meta name="description" content="DIGITAL WORLD, agence digitale en Côte d’Ivoire : création de sites internet, boutiques en ligne, logos, flyers et affiches. Tarifs clairs en FCFA et devis rapide.">
 <meta name="theme-color" content="#14284b">
+<link rel="manifest" href="./manifest.webmanifest">
 <link rel="canonical" href="https://amosceaf.github.io/Digital-WORLD/">
 <link rel="icon" type="image/png" href="logo.png">
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="DIGITAL WORLD">
@@ -191,6 +192,7 @@ function render(keep){const p=(location.hash||"#accueil").slice(1),pg=Object.has
  document.getElementById("nav").innerHTML=PAGES.map(a=>`<a class="${a[0]==pg?"on":""}" onclick="go('${a[0]}')">${a[1]}</a>`).join("");
  document.getElementById("app").innerHTML=V[pg]();document.title=TITLES[pg];if(!keep)window.scrollTo(0,0);if(pg=="suivi"&&SU.n&&SU.e)suivre()}
 addEventListener("hashchange",()=>{if(location.hash!="#commander")step="form";render()});render();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
 </script>
 </body>
 </html>
