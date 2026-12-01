@@ -49,19 +49,26 @@ input,select,textarea{background:#111D32;color:#F7F3EA;border-color:rgba(247,243
 @media(max-width:600px){main{padding:12px}.card{padding:13px}.btn{min-height:42px}}
 
 
-/* Palette identique à la page publique */
-:root{--bg:#faf6ee;--sf:#fffdf9;--tx:#14213d;--mu:#5a6378;--bd:#e7dfd0;--ac:#14284b;--gd:#d9532f;color-scheme:light}
-body{background:var(--bg);color:var(--tx)}
+/* Thème admin restauré : bleu-gris d'origine, crème discret et citron en accent */
+:root{--bg:#eef1f9;--sf:#fbfaf5;--tx:#18243b;--mu:#59657b;--bd:#dce2ec;--ac:#253a57;--gd:#b7d83b;color-scheme:light}
+html,body{background:var(--bg);color:var(--tx)}
+body{background:radial-gradient(ellipse at 50% 0%,rgba(183,216,59,.10),transparent 42%),var(--bg)}
+header,.top{background:#e7ecf5;color:var(--tx);border-color:var(--bd)}
 .card,.tile{background:var(--sf);color:var(--tx);border-color:var(--bd)}
-.btn{background:#d9532f;color:#fff;border-radius:10px;box-shadow:0 3px 9px rgba(20,40,75,.10);transition:transform .18s ease,box-shadow .18s ease}
-.btn:hover{background:#c44728;transform:translateY(-2px);box-shadow:0 6px 14px rgba(20,40,75,.14)}
+h1,h2,h3,b,label{color:var(--tx)}
+.mu,.muted{color:var(--mu)}
+.btn{background:var(--gd);color:#17220b;border:1px solid #a8c832;border-radius:10px;box-shadow:0 2px 7px rgba(72,94,20,.12);font-weight:700;transition:transform .18s ease,box-shadow .18s ease}
+.btn:hover{background:#a9ce2e;color:#142008;transform:translateY(-1px);box-shadow:0 5px 12px rgba(72,94,20,.16)}
 .btn:active{transform:translateY(0) scale(.98)}
-.btn.o{background:transparent;color:var(--tx);border:1px solid var(--bd);box-shadow:none}
-.btn.o:hover{background:#f6efe2}
-.btn.r{background:#B95F56;color:#fff}
-.tile:hover{transform:translateY(-2px);border-color:#d9532f;box-shadow:0 8px 22px rgba(20,42,67,.07)}
+.btn.o{background:transparent;color:var(--tx);border:1px solid #aeb9ca;box-shadow:none}
+.btn.o:hover{background:#e9efd8;border-color:#a9c832}
+.btn.r{background:#b94f49;color:#fff;border-color:#b94f49}
+.tile:hover{transform:translateY(-2px);border-color:#a9ce2e;box-shadow:0 8px 22px rgba(34,50,73,.09)}
 .big{color:var(--ac)}
-input:focus,select:focus,textarea:focus{outline:2px solid #d9532f33;border-color:#d9532f}
+.tag{background:#f0f4e4;color:#34451b;border-color:#d9e6b4}
+input,select,textarea{background:#fffefa;color:var(--tx);border-color:#cbd4e2}
+input::placeholder,textarea::placeholder{color:#788397}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(183,216,59,.35);border-color:#91b51f}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
 </style></head><body><main id="m"></main>
@@ -136,7 +143,7 @@ const max=Math.max(1,...months.map(x=>x.count));return `<h2>Statistiques du site
 function modification(){return `<h2>Modification du site</h2><p class="mu">Modifiez les services, leurs descriptions et les formules affichées publiquement.</p>`+(D.s||[]).map(s=>`<div class="card"><b>Service : ${esc(s.nom)}</b><label>Nom<input id="snm${s.id}" value="${esc(s.nom)}"></label><label>Description<textarea id="sds${s.id}" rows="2">${esc(s.description||"")}</textarea></label><label>Icône<input id="sic${s.id}" value="${esc(s.icone||"")}"></label><label><input type="checkbox" id="sac${s.id}" ${s.actif?"checked":""}> Service actif</label><button class="btn" onclick="saveService(${s.id})">Enregistrer le service</button></div>`).join("")+`<h2>Formules et tarifs</h2>`+D.f.map(f=>`<div class="card"><b>${esc(f.nom)}</b> <span class="tag">${esc((f.services||{}).nom||"")}</span><div class="grid"><label>Nom<input id="mn${f.id}" value="${esc(f.nom)}"></label><label>Prix FCFA<input type="number" min="0" id="mp${f.id}" value="${f.prix_fcfa??""}"></label></div><label>Description<textarea id="md${f.id}" rows="2">${esc(f.description||"")}</textarea></label><label>Prestations (une par ligne)<textarea id="mi${f.id}" rows="4">${esc((f.inclus||[]).join("\\n"))}</textarea></label><label><input type="checkbox" id="ma${f.id}" ${f.actif?"checked":""}> Formule active</label><button class="btn" onclick="saveModifiedFormula(${f.id})">Enregistrer la formule</button></div>`).join("")}
 async function saveService(id){const r=await api("/rest/v1/services?id=eq."+id,{method:"PATCH",body:JSON.stringify({nom:$("snm"+id).value.trim(),description:$("sds"+id).value.trim(),icone:$("sic"+id).value.trim(),actif:$("sac"+id).checked})});if(!r.ok)return alert("Modification du service impossible.");load()}
 async function saveModifiedFormula(id){const p=$("mp"+id).value;const r=await api("/rest/v1/formules?id=eq."+id,{method:"PATCH",body:JSON.stringify({nom:$("mn"+id).value.trim(),description:$("md"+id).value.trim(),prix_fcfa:p===""?null:Number(p),inclus:$("mi"+id).value.split("\\n").map(x=>x.trim()).filter(Boolean),actif:$("ma"+id).checked})});if(!r.ok)return alert("Modification de la formule impossible.");load()}
-function tm(){return `<h2>Témoignages</h2><p class="mu">N’ajoutez que de vrais témoignages de clients.</p><div class="card"><label>Auteur<input id="ta"></label><label>Témoignage<textarea id="tt" rows="3"></textarea></label><button class="btn" onclick="addT()">Ajouter</button></div>`+D.t.map(x=>`<div class="card"><b>${esc(x.auteur)}</b> ${x.publie?"":'<span class="tag">Masqué</span>'}<p>${esc(x.texte)}</p><button class="btn o" onclick="upd('temoignages',${x.id},{publie:${!x.publie}})">${x.publie?"Masquer":"Publier"}</button><button class="btn r" onclick="del('temoignages',${x.id})">Supprimer</button></div>`).join("")}
+function tm(){return `<h2>Témoignages</h2><p class="mu">Modérez les avis reçus avant leur publication.</p><div class="card"><label>Auteur<input id="ta"></label><label>Témoignage<textarea id="tt" rows="3"></textarea></label><button class="btn" onclick="addT()">Ajouter</button></div>`+D.t.map(x=>`<div class="card"><b>${esc(x.auteur)}</b> <span class="tag">${"★".repeat(Math.max(1,Math.min(5,Number(x.note)||5)))}</span> ${x.publie?'<span class="tag">Publié</span>':'<span class="tag">En attente</span>'}<p>${esc(x.texte)}</p>${x.projet?`<p class="mu">Projet : ${esc(x.projet)}</p>`:""}<button class="btn o" onclick="upd('temoignages',${x.id},{publie:${!x.publie}})">${x.publie?"Masquer":"Publier"}</button><button class="btn r" onclick="del('temoignages',${x.id})">Supprimer</button></div>`).join("")}
 async function addT(){if(!ta.value.trim()||!tt.value.trim())return;const r=await api("/rest/v1/temoignages",{method:"POST",body:JSON.stringify({auteur:ta.value.trim(),texte:tt.value.trim(),publie:false})});if(!r.ok)return alert("Ajout impossible.");load()}
 async function upd(t,id,b){const r=await api(`/rest/v1/${t}?id=eq.${id}`,{method:"PATCH",body:JSON.stringify(b)});if(!r.ok)alert("Modification impossible.");load()}
 async function del(t,id){if(!confirm("Supprimer définitivement ?"))return;const r=await api(`/rest/v1/${t}?id=eq.${id}`,{method:"DELETE"});if(!r.ok)alert("Suppression impossible.");load()}
