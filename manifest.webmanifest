@@ -1,0 +1,19 @@
+{
+  "name": "DIGITAL WORLD",
+  "short_name": "Digital World",
+  "description": "Agence digitale — création de sites internet et design graphique.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf6ee",
+  "theme_color": "#14284b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
