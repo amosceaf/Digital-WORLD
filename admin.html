@@ -95,7 +95,7 @@ html[data-admin-theme="noir"] input,html[data-admin-theme="noir"] select,html[da
 html[data-admin-theme="noir"] .tag{background:#25202a!important;color:#ffb0a6!important;border-color:#60413f!important}
 
 
-.partner-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px;margin:14px 0 20px}
+.partner-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}.partner-actions .btn{min-width:190px;text-align:center}\n.partner-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px;margin:14px 0 20px}
 .partner-card{width:100%;min-width:0;text-align:center;padding:18px 12px;background:var(--sf);border:1px solid var(--bd);border-radius:16px;color:var(--tx);cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
 .partner-card:hover{transform:translateY(-3px);border-color:var(--gd);box-shadow:0 8px 20px rgba(30,45,65,.09)}
 .partner-card.selected{border:2px solid var(--gd);background:#f5f8e9}
@@ -106,7 +106,7 @@ html[data-admin-theme="noir"] .tag{background:#25202a!important;color:#ffb0a6!im
 .partner-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .partner-commission{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--bd)}
 .partner-commission:last-child{border-bottom:0}
-@media(max-width:600px){.partner-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.partner-card{padding:14px 8px}.partner-detail{padding:12px}}
+@media(max-width:600px){.partner-actions .btn{flex:1;min-width:145px}.partner-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.partner-card{padding:14px 8px}.partner-detail{padding:12px}}
 
 </style></head><body><main id="m"></main>
 <script>
@@ -114,7 +114,7 @@ const SB="https://uovmmgfivqwdbvhtvykq.supabase.co",KEY="sb_publishable_NMaw8s0l
 const ST={nouvelle:"Nouvelle commande",attente_confirmation:"En attente de confirmation",confirmee:"Confirmée",en_cours:"En cours de réalisation",attente_validation_client:"En attente de validation du client",terminee:"Terminée",annulee:"Annulée"};
 const SV={sites:"Création de sites",social:"Réseaux sociaux",design:"Design graphique",saas:"Solutions SaaS"};
 const PV={manuel:"Manuel",saaspay:"SaaS Pay",orange_money:"Orange Money",wave:"Wave",mtn_money:"MTN Money",carte:"Carte bancaire"};
-let tok=null,v="home",adminTheme="corail",selectedPartnerId=null,D={c:[],m:[],cl:[],p:[],f:[],pf:[],t:[],r:[],s:[],partners:[],commissions:[],payouts:[],payoutHistory:[]},flt="";
+let tok=null,v="home",adminTheme="corail",selectedPartnerId=null,showAddPartnerForm=false,showPartnersList=false,D={c:[],m:[],cl:[],p:[],f:[],pf:[],t:[],r:[],s:[],partners:[],commissions:[],payouts:[],payoutHistory:[]},flt="";
 function applyAdminTheme(t){adminTheme=t==="noir"?"noir":"corail";document.documentElement.setAttribute("data-admin-theme",adminTheme);try{localStorage.setItem("dw_admin_theme",adminTheme)}catch(e){}}
 function initAdminTheme(){let t="corail";try{t=localStorage.getItem("dw_admin_theme")||"corail"}catch(e){}applyAdminTheme(t)}
 initAdminTheme();
@@ -169,49 +169,53 @@ async function changeAdminPassword(){
 
 function renderPartnerCards(){
  const cards=D.partners.map(x=>{
-  const cs=D.commissions.filter(z=>z.partenaire_id===x.id);
+  const cs=D.commissions.filter(z=>String(z.partenaire_id)===String(x.id));
   const initials=String(x.nom||"").trim().split(/\s+/).slice(0,2).map(n=>n.charAt(0).toUpperCase()).join("")||"P";
   return '<button type="button" class="partner-card '+(String(selectedPartnerId)===String(x.id)?'selected':'')+'" onclick="openPartner('+JSON.stringify(x.id)+')"><span class="partner-avatar">'+esc(initials)+'</span><strong>'+esc(x.nom)+'</strong><small>'+esc(x.code)+' · '+(x.actif?'Actif':'Désactivé')+'</small><small>'+cs.length+' commission(s)</small></button>';
  }).join("");
  const x=D.partners.find(z=>String(z.id)===String(selectedPartnerId));
- let detail='<p class="mu">Clique sur le nom d’un partenaire pour ouvrir sa fiche détaillée.</p>';
- if(x){
-  const cs=D.commissions.filter(z=>z.partenaire_id===x.id);
-  const clients=new Set(cs.map(z=>z.client_id||z.client_nom).filter(Boolean));
-  detail='<section class="partner-detail"><div class="partner-detail-head"><div><h3 style="margin:0">'+esc(x.nom)+'</h3><p class="mu">'+esc(x.email)+' '+(x.telephone?'· '+esc(x.telephone):'')+'</p></div><button class="btn o" onclick="closePartner()">Fermer la fiche</button></div><div class="grid"><div><span class="mu">Code partenaire</span><p><b>'+esc(x.code)+'</b></p></div><div><span class="mu">Compte partenaire</span><p><b>'+(x.user_id?'Créé et associé':'Pas encore créé')+'</b></p></div><div><span class="mu">Clients référencés</span><p class="big">'+clients.size+'</p></div><div><span class="mu">Commissions enregistrées</span><p class="big">'+cs.length+'</p></div></div><label>Lien personnel de parrainage<input readonly id="selectedPartnerLink" value="'+esc('https://amosceaf.github.io/Digital-WORLD/?ref='+encodeURIComponent(x.code))+'"></label><button class="btn o" onclick="navigator.clipboard.writeText($(\'selectedPartnerLink\').value).then(()=>alert(\'Lien copié.\')).catch(()=>alert(\'Copiez le lien manuellement.\'))">Copier le lien de parrainage</button><a class="btn" href="./partenaire.html" target="_blank" rel="noopener">Ouvrir l’espace partenaire</a><h3>Commissions de ce partenaire</h3>'+
-  (cs.length?cs.map(c=>'<div class="partner-commission"><div><b>'+esc(c.formule_nom||'Prestation')+'</b><div class="mu">'+fdt(c.created_at)+'</div></div><div style="text-align:right"><b>'+pct(c.taux_commission)+'</b><div class="mu">'+esc(c.statut)+'</div></div></div>').join(''):'<p class="mu">Aucune commission enregistrée pour ce partenaire.</p>')+
-  '<p class="mu">Les commissions et leur suivi restent rattachés à ce partenaire.</p></section>';
- }
- return '<h3>Mes partenaires ('+D.partners.length+')</h3><p class="mu">Sélectionne une fiche pour consulter les informations et les commissions du partenaire.</p>'+(cards?'<div class="partner-grid">'+cards+'</div>':'<div class="card"><p class="mu">Aucun partenaire pour le moment.</p></div>')+detail;
+ if(!x)return cards?'<div class="partner-grid">'+cards+'</div>':'<div class="card"><p class="mu">Aucun partenaire enregistré pour le moment.</p></div>';
+ const cs=D.commissions.filter(z=>String(z.partenaire_id)===String(x.id));
+ const pending=cs.filter(c=>c.statut==="en_attente"&&!c.versement_id);
+ const partnerPayouts=D.payouts.filter(p=>String(p.partenaire_id)===String(x.id));
+ const payoutStatus={planifie:"Prévu",reporte:"Reporté",paye:"Payé",annule:"Annulé"};
+ const historyLabels={planifie:"Versement planifié",confirme:"Paiement confirmé",annule:"Paiement annulé",reporte:"Paiement reporté"};
+ const clients=new Set(cs.map(z=>z.client_id||z.client_nom).filter(Boolean));
+ const commissionRows=cs.length?cs.map(c=>'<div class="partner-commission"><div><b>'+esc(c.client_nom||"Client")+'</b><div class="mu">'+esc(c.formule_nom||"Prestation")+' · '+fdt(c.created_at)+'</div></div><div style="text-align:right"><b>'+pct(c.taux_commission)+'</b><div>'+fmt(c.montant_commission)+'</div><span class="tag">'+esc(c.statut)+'</span></div></div>').join(""):'<p class="mu">Aucune commission enregistrée pour ce partenaire.</p>';
+ const payoutRows=partnerPayouts.length?partnerPayouts.map(p=>{
+  const events=(D.payoutHistory||[]).filter(e=>String(e.versement_id)===String(p.id));
+  const canAct=["planifie","reporte"].includes(p.statut_paiement);
+  return '<div class="card"><b>Versement #DWP-'+String(p.id).padStart(6,"0")+'</b> <span class="tag">'+(payoutStatus[p.statut_paiement]||esc(p.statut_paiement))+'</span><p class="big">'+fmt(p.montant_fcfa)+'</p><p class="mu">Date prévue : '+(p.date_prevue?fdt(p.date_prevue):"Non définie")+'<br>Date réelle : '+(p.date_payee?fdt(p.date_payee):"—")+'<br>Référence Wave : '+esc(p.reference_wave||"En attente")+'</p>'+
+  (canAct?'<div class="grid"><button class="btn" onclick="confirmPartnerPayout('+p.id+')">Confirmer le paiement</button><button class="btn o" onclick="postponePartnerPayout('+p.id+')">Reporter</button><button class="btn r" onclick="cancelPartnerPayout('+p.id+')">Annuler</button></div>':"")+
+  (p.note?'<p class="mu">Note : '+esc(p.note)+'</p>':"")+
+  '<details><summary>Historique des opérations ('+events.length+')</summary>'+(events.length?events.map(e=>'<p class="mu"><b>'+esc(historyLabels[e.action]||e.action)+'</b> — '+fdt(e.created_at)+(e.reference_wave?'<br>Référence : '+esc(e.reference_wave):"")+(e.details?'<br>Note : '+esc(e.details):"")+'</p>').join(""):'<p class="mu">Aucun événement enregistré.</p>')+'</details></div>';
+ }).join(""):'<p class="mu">Aucun versement planifié pour ce partenaire.</p>';
+ const link='https://amosceaf.github.io/Digital-WORLD/?ref='+encodeURIComponent(x.code);
+ return '<div class="partner-detail"><div class="partner-detail-head"><div><h3 style="margin:0">'+esc(x.nom)+'</h3><p class="mu">'+esc(x.email)+' '+(x.telephone?'· '+esc(x.telephone):'')+'</p></div><button class="btn o" onclick="closePartner()">Retour à mes partenaires</button></div>'+
+ '<div class="grid"><div><span class="mu">Code partenaire</span><p><b>'+esc(x.code)+'</b></p></div><div><span class="mu">Compte partenaire</span><p><b>'+(x.user_id?'Créé et associé':'Pas encore créé')+'</b></p></div><div><span class="mu">Clients référencés (avec commission)</span><p class="big">'+clients.size+'</p></div><div><span class="mu">Commissions enregistrées</span><p class="big">'+cs.length+'</p></div><div><span class="mu">À verser</span><p class="big">'+fmt(pending.reduce((a,c)=>a+Number(c.montant_commission||0),0))+'</p></div><div><span class="mu">Déjà payées</span><p class="big">'+fmt(cs.filter(c=>c.statut==="payee").reduce((a,c)=>a+Number(c.montant_commission||0),0))+'</p></div></div>'+
+ '<label>Lien personnel de parrainage<input readonly id="selectedPartnerLink" value="'+esc(link)+'"></label><button class="btn o" onclick="navigator.clipboard.writeText($(\'selectedPartnerLink\').value).then(()=>alert(\'Lien copié.\')).catch(()=>alert(\'Copiez le lien manuellement.\'))">Copier le lien de parrainage</button><a class="btn" href="./partenaire.html" target="_blank" rel="noopener">Ouvrir l’espace partenaire</a>'+
+ '<h3>Commissions et clients</h3>'+commissionRows+
+ '<h3>Planifier un versement pour ce partenaire</h3><p class="mu">Sélectionne uniquement les commissions de '+esc(x.nom)+'. La planification ne confirme pas le paiement.</p>'+
+ (pending.length?pending.map(c=>'<label style="display:flex;align-items:center;gap:9px;margin:8px 0"><input class="commission-check" type="checkbox" value="'+c.id+'" style="width:auto;margin:0"><span>'+esc(c.client_nom)+' · '+esc(c.formule_nom)+' · <b>'+pct(c.taux_commission)+'</b> · '+fmt(c.montant_commission)+'</span></label>').join(""):'<p class="mu">Aucune commission en attente de versement.</p>')+
+ '<label>Date et heure prévues<input id="payoutDueAt" type="datetime-local"></label><label>Note (facultatif)<input id="payoutNote" placeholder="Période ou précision"></label><button class="btn" onclick="schedulePartnerPayout()" '+(pending.length?"":"disabled")+' >Planifier le versement</button>'+
+ '<h3>Versements et suivi</h3>'+payoutRows+'</div>';
 }
 
 function partenariats(){
- const p=D.partners[0],pending=D.commissions.filter(x=>x.statut==="en_attente"&&!x.versement_id),paidRows=D.commissions.filter(x=>x.statut==="payee"),link=p?"https://amosceaf.github.io/Digital-WORLD/?ref="+encodeURIComponent(p.code):"";
- const rateCards=commissionRates().map(x=>`<p>${esc(x[0])}<br><b>${x[1]}</b></p>`).join("");
- const payoutStatus={planifie:"Prévu",reporte:"Reporté",paye:"Payé",annule:"Annulé"};
- const historyLabels={planifie:"Versement planifié",confirme:"Paiement confirmé",annule:"Paiement annulé",reporte:"Paiement reporté"};
- const payouts=D.payouts.map(x=>{
-   const events=(D.payoutHistory||[]).filter(e=>e.versement_id===x.id);
-   const canAct=["planifie","reporte"].includes(x.statut_paiement);
-   return `<div class="card"><b>Versement #DWP-${String(x.id).padStart(6,"0")}</b> <span class="tag">${payoutStatus[x.statut_paiement]||esc(x.statut_paiement)}</span>
-   <p><b>${fmt(x.montant_fcfa)}</b></p><p class="mu">Date prévue : ${x.date_prevue?fdt(x.date_prevue):"Non définie"}<br>Date réelle du paiement : ${x.date_payee?fdt(x.date_payee):"—"}<br>Date de confirmation : ${x.date_confirmation?fdt(x.date_confirmation):"—"}<br>Créé le : ${fdt(x.created_at)}<br>Référence Wave : ${esc(x.reference_wave||"En attente")}</p>
-   ${canAct?`<div class="grid"><button class="btn" onclick="confirmPartnerPayout(${x.id})">Confirmer le paiement</button><button class="btn o" onclick="postponePartnerPayout(${x.id})">Reporter le paiement</button><button class="btn r" onclick="cancelPartnerPayout(${x.id})">Annuler le paiement</button></div>`:""}
-   ${x.note?`<p class="mu">Note : ${esc(x.note)}</p>`:""}
-   <details><summary>Historique des opérations (${events.length})</summary>${events.length?events.map(e=>`<p class="mu"><b>${esc(historyLabels[e.action]||e.action)}</b> — ${fdt(e.created_at)}${e.ancienne_date_prevue?"<br>Ancienne date prévue : "+fdt(e.ancienne_date_prevue):""}${e.nouvelle_date_prevue?"<br>Nouvelle date prévue : "+fdt(e.nouvelle_date_prevue):""}${e.reference_wave?"<br>Référence : "+esc(e.reference_wave):""}${e.details?"<br>Motif / note : "+esc(e.details):""}</p>`).join(""):'<p class="mu">Aucun événement enregistré.</p>'}</details></div>`;
- }).join("");
- return `<h2>Partenariats et parrainages</h2><p class="mu">Gestion des paiements du partenaire : planification, confirmation, annulation, report et historique horodaté. Un paiement n’est marqué « Payé » qu’après vérification effective du transfert Wave et saisie de sa référence.</p>
- <div class="grid"><div class="card"><span class="mu">Commissions générées</span><div class="big">${D.commissions.length}</div></div><div class="card"><span class="mu">Commissions à verser</span><div class="big">${pending.length}</div></div><div class="card"><span class="mu">Commissions déjà payées</span><div class="big">${paidRows.length}</div></div><div class="card"><span class="mu">Versements enregistrés</span><div class="big">${D.payouts.length}</div></div></div>
- <div class="card"><h3>Ajouter un partenaire</h3><p class="mu">Renseigne ses coordonnées. Un code de parrainage unique sera créé automatiquement. Le partenaire créera ensuite son mot de passe depuis son espace.</p><div class="grid"><label>Nom et prénom<input id="newPartnerName" maxlength="120" placeholder="Nom du partenaire"></label><label>Adresse e-mail<input id="newPartnerEmail" type="email" placeholder="partenaire@example.com"></label><label>Téléphone / WhatsApp<input id="newPartnerPhone" placeholder="+225…"></label></div><button class="btn" onclick="createPartner()">Ajouter ce partenaire</button></div>
- ${renderPartnerCards()}
- <div class="card"><h3>Barème des commissions</h3><div class="grid">${rateCards}</div><p class="mu">Les taux sont appliqués au prix de la prestation. Pour le design graphique, le taux de 5 % s’applique à chaque création à l’unité ainsi qu’au pack complet.</p><p class="mu">Attribution sans expiration : le code est conservé dans le navigateur et le rattachement au client est mémorisé en base de données.</p></div>
- <div class="card"><h3>Planifier un versement</h3><p class="mu">Sélectionne les commissions à regrouper puis indique la date et l’heure prévues. La planification ne confirme pas le paiement et ne marque aucune commission comme payée.</p>
- ${pending.length?pending.map(x=>`<label style="display:flex;align-items:center;gap:9px;margin:8px 0"><input class="commission-check" type="checkbox" value="${x.id}" style="width:auto;margin:0"><span>${esc(x.client_nom)} · ${esc(x.formule_nom)} · <b>${pct(x.taux_commission)}</b> <details><summary>Voir le montant</summary>${fmt(x.montant_commission)}</details></span></label>`).join(""):'<p class="mu">Aucune commission disponible à planifier.</p>'}
- <label>Date et heure prévues<input id="payoutDueAt" type="datetime-local"></label><label>Note (facultatif)<input id="payoutNote" placeholder="Période ou précision"></label><button class="btn" onclick="schedulePartnerPayout()" ${pending.length?"":"disabled"}>Planifier le versement</button></div>
- <h2>Suivi des versements</h2>${payouts||'<div class="card"><p class="mu">Aucun versement planifié pour le moment. C’est pourquoi les boutons « Confirmer le paiement », « Reporter le paiement » et « Annuler le paiement » ne sont pas encore affichés. Ils apparaîtront ensemble sur chaque fiche dès qu’un versement aura été planifié.</p></div>'}
- <h2>Historique des commissions</h2>${D.commissions.length?D.commissions.map(x=>`<div class="card"><b>${esc(x.client_nom)}</b> <span class="tag">${esc(x.statut)}</span><p>${esc(x.formule_nom)} · Taux : <b>${pct(x.taux_commission)}</b></p><details><summary>Afficher la valeur de la commission</summary><p>Montant encaissé : ${fmt(x.montant_encaisse)}<br>Commission calculée : <b>${fmt(x.montant_commission)}</b></p></details><span class="mu">${fdt(x.created_at)}</span></div>`).join(""):'<p class="mu">Aucune commission enregistrée pour le moment.</p>'}`;
+ const rateCards=commissionRates().map(x=>'<p>'+esc(x[0])+'<br><b>'+x[1]+'</b></p>').join("");
+ const partner=D.partners.find(x=>String(x.id)===String(selectedPartnerId));
+ let content="";
+ if(selectedPartnerId&&partner) content=renderPartnerCards();
+ else if(showPartnersList) content='<h3>Mes partenaires ('+D.partners.length+')</h3><p class="mu">Clique sur un partenaire pour ouvrir son espace et consulter toutes ses informations.</p>'+renderPartnerCards();
+ else if(showAddPartnerForm) content='<div class="card"><h3>Ajouter un partenaire</h3><p class="mu">Renseigne ses coordonnées. Un code de parrainage unique sera créé automatiquement. Le partenaire créera ensuite son mot de passe depuis son espace.</p><div class="grid"><label>Nom et prénom<input id="newPartnerName" maxlength="120" placeholder="Nom du partenaire"></label><label>Adresse e-mail<input id="newPartnerEmail" type="email" placeholder="partenaire@example.com"></label><label>Téléphone / WhatsApp<input id="newPartnerPhone" placeholder="+225…"></label></div><button class="btn" onclick="createPartner()">Ajouter ce partenaire</button></div>';
+ return '<h2>Partenariats et parrainages</h2><div class="partner-actions"><button class="btn" onclick="toggleAddPartner()">＋ Ajouter un partenaire</button><button class="btn o" onclick="togglePartnersList()">Mes partenaires ('+D.partners.length+')</button></div>'+content+
+ '<div class="card"><h3>Barème des commissions</h3><div class="grid">'+rateCards+'</div><p class="mu">Les taux sont appliqués au prix de la prestation. Pour le design graphique, le taux de 5 % s’applique à chaque création à l’unité ainsi qu’au pack complet.</p><p class="mu">Attribution sans expiration : le code est conservé dans le navigateur et le rattachement au client est mémorisé en base de données.</p></div>';
 }
-function openPartner(id){selectedPartnerId=id;view()}
-function closePartner(){selectedPartnerId=null;view()}
+
+function toggleAddPartner(){showAddPartnerForm=!showAddPartnerForm;showPartnersList=false;selectedPartnerId=null;view()}
+function togglePartnersList(){showPartnersList=!showPartnersList;showAddPartnerForm=false;selectedPartnerId=null;view()}
+function openPartner(id){selectedPartnerId=id;showPartnersList=true;showAddPartnerForm=false;view()}
+function closePartner(){selectedPartnerId=null;showPartnersList=true;view()}
 async function schedulePartnerPayout(){
  const ids=[...document.querySelectorAll(".commission-check:checked")].map(x=>Number(x.value));
  const selectedPartners=[...new Set(D.commissions.filter(x=>ids.includes(Number(x.id))).map(x=>String(x.partenaire_id)))];
@@ -260,7 +264,7 @@ async function createPartner(){
  if(!confirm("Ajouter "+nom+" comme partenaire avec le code "+code+" ?"))return;
  const r=await api("/rest/v1/partenaires",{method:"POST",body:JSON.stringify({nom,email,telephone:telephone||null,code,actif:true})});
  if(!r.ok)return alert("Création impossible : "+await r.text());
- await load();alert("Partenaire ajouté. Code : "+code+". Transmets-lui le lien de son espace partenaire et demande-lui de créer son compte avec exactement cette adresse e-mail.");
+ showAddPartnerForm=false;showPartnersList=true;selectedPartnerId=null;await load();alert("Partenaire ajouté. Code : "+code+". Transmets-lui le lien de son espace partenaire et demande-lui de créer son compte avec exactement cette adresse e-mail.");
 }
 async function payPartnerCommissions(){
  const ids=[...document.querySelectorAll(".commission-check:checked")].map(x=>Number(x.value)),reference=$("waveReference")?.value.trim(),note=$("waveNote")?.value.trim()||null;
