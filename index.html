@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: https://uovmmgfivqwdbvhtvykq.supabase.co; connect-src https://uovmmgfivqwdbvhtvykq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: https://uovmmgfivqwdbvhtvykq.supabase.co; connect-src https://uovmmgfivqwdbvhtvykq.supabase.co https://ipwho.is; base-uri 'none'; form-action 'none'">
 <title>DIGITAL WORLD — Création de sites internet, boutiques en ligne et design graphique</title>
 <meta name="description" content="DIGITAL WORLD, agence digitale en Côte d’Ivoire : création de sites internet, boutiques en ligne, logos, flyers et affiches. Tarifs clairs en FCFA et devis rapide.">
 <meta name="theme-color" content="#14284b">
@@ -215,6 +215,25 @@ function render(keep){const p=(location.hash||"#accueil").slice(1),pg=Object.has
  document.getElementById("app").innerHTML=V[pg]();document.title=TITLES[pg];if(!keep)window.scrollTo(0,0);if(pg=="suivi"&&SU.n&&SU.e)suivre()}
 addEventListener("hashchange",()=>{if(location.hash!="#commander")step="form";render()});render();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+
+/* DIGITAL WORLD — mesure d'audience respectueuse : aucun stockage d'adresse IP */
+(function(){
+ const VISITOR_KEY="dw_analytics_visitor",SESSION_KEY="dw_analytics_session",GEO_KEY="dw_analytics_geo";
+ const makeId=()=>{try{return crypto.randomUUID()}catch(e){return "dw-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)}};
+ function stored(key,session){try{const s=session?sessionStorage:localStorage;let v=s.getItem(key);if(!v){v=makeId();s.setItem(key,v)}return v}catch(e){return makeId()}}
+ function device(){const u=navigator.userAgent||"";if(/ipad|tablet|playbook|silk/i.test(u))return "tablette";if(/mobi|android|iphone|ipod/i.test(u))return "telephone";return "ordinateur"}
+ function source(){let h="";try{h=new URL(document.referrer).hostname.toLowerCase()}catch(e){}if(!h)return "direct";if(h.includes("facebook"))return "Facebook";if(h.includes("whatsapp")||h.includes("wa.me"))return "WhatsApp";if(h.includes("google"))return "Google";if(h.includes("instagram"))return "Instagram";if(h.includes("tiktok"))return "TikTok";if(h.includes("youtube"))return "YouTube";if(h.includes("linkedin"))return "LinkedIn";if(h.includes("t.co")||h.includes("twitter")||h.includes("x.com"))return "X";if(h.includes("amosceaf.github.io"))return "Navigation interne";return "Autre site"}
+ async function geo(){try{const c=JSON.parse(localStorage.getItem(GEO_KEY)||"null");if(c&&c.until>Date.now())return c.data}catch(e){}try{const r=await fetch("https://ipwho.is/");const j=await r.json();if(j.success){const data={country:j.country||null,city:j.city||null};try{localStorage.setItem(GEO_KEY,JSON.stringify({until:Date.now()+86400000,data}))}catch(e){}return data}}catch(e){}return {country:null,city:null}}
+ let last="";
+ async function record(){const path=location.pathname+location.hash;if(path===last)return;last=path;
+  const visitor=stored(VISITOR_KEY,false),session=stored(SESSION_KEY,true),ref=(function(){try{return (localStorage.getItem("dw_ref_code")||"").slice(0,40)}catch(e){return ""}})();
+  const locationData=await geo();
+  const payload={visitor_id:visitor,session_id:session,page_path:path.slice(0,500),ref_code:ref||null,country:locationData.country,city:locationData.city,device_type:device(),traffic_source:source(),referrer_domain:(function(){try{return new URL(document.referrer).hostname.slice(0,180)}catch(e){return null}})()};
+  try{await fetch("https://uovmmgfivqwdbvhtvykq.supabase.co/rest/v1/visites_site",{method:"POST",headers:{apikey:"sb_publishable_NMaw8s0lm_Z1capmUmYlmw_cwwDBA38","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(payload),keepalive:true})}catch(e){}
+ }
+ function start(){record();addEventListener("hashchange",()=>setTimeout(record,0))}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
 </script>
 </body>
 </html>
