@@ -77,7 +77,7 @@ const SB="https://uovmmgfivqwdbvhtvykq.supabase.co",KEY="sb_publishable_NMaw8s0l
 const ST={nouvelle:"Nouvelle commande",attente_confirmation:"En attente de confirmation",confirmee:"Confirmée",en_cours:"En cours de réalisation",attente_validation_client:"En attente de validation du client",terminee:"Terminée",annulee:"Annulée"};
 const SV={sites:"Création de sites",social:"Réseaux sociaux",design:"Design graphique",saas:"Solutions SaaS"};
 const PV={manuel:"Manuel",saaspay:"SaaS Pay",orange_money:"Orange Money",wave:"Wave",mtn_money:"MTN Money",carte:"Carte bancaire"};
-let tok=null,v="home",D={c:[],m:[],cl:[],p:[],f:[],pf:[],t:[],r:[],s:[],partners:[],commissions:[],payouts:[]},flt="";
+let tok=null,v="home",D={c:[],m:[],cl:[],p:[],f:[],pf:[],t:[],r:[],s:[],partners:[],commissions:[],payouts:[],payoutHistory:[]},flt="";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>Number(n||0).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," ")+" FCFA";
 const fd=d=>new Date(d).toLocaleString("fr-FR");
@@ -90,7 +90,7 @@ async function auth(){const r=await fetch(SB+"/auth/v1/token?grant_type=password
 function out(){tok=null;try{sessionStorage.removeItem("dwt")}catch(x){}login()}
 async function start(){const r=await api("/rest/v1/rpc/devenir_admin",{method:"POST",body:"{}"});if(!r.ok)return out();if((await r.json())!==true){tok=null;return login("Accès refusé : ce compte n’est pas administrateur.")}load()}
 async function load(){const q=p=>api(p).then(r=>{if(r.status==401)throw 0;return r.json()});
- try{[D.c,D.m,D.cl,D.p,D.f,D.pf,D.t,D.r,D.s,D.partners,D.commissions,D.payouts]=await Promise.all([q("/rest/v1/commandes?select=*,clients(nom,entreprise,email,whatsapp)&order=created_at.desc"),q("/rest/v1/messages?order=created_at.desc"),q("/rest/v1/clients?order=created_at.desc"),q("/rest/v1/paiements?order=created_at.desc"),q("/rest/v1/formules?select=*,services(slug,nom)&order=service_id,ordre"),q("/rest/v1/portfolio?order=created_at.desc"),q("/rest/v1/temoignages?order=created_at.desc"),q("/rest/v1/ressources?order=created_at.desc"),q("/rest/v1/services?order=ordre"),q("/rest/v1/partenaires?order=created_at.desc"),q("/rest/v1/commissions_partenaires?select=*&order=created_at.desc"),q("/rest/v1/versements_partenaires?select=*&order=created_at.desc")]);view()}catch(x){console.error("Chargement admin:",x);login("Impossible de charger les données. Vérifiez la connexion puis reconnectez-vous.")}}
+ try{[D.c,D.m,D.cl,D.p,D.f,D.pf,D.t,D.r,D.s,D.partners,D.commissions,D.payouts]=await Promise.all([q("/rest/v1/commandes?select=*,clients(nom,entreprise,email,whatsapp)&order=created_at.desc"),q("/rest/v1/messages?order=created_at.desc"),q("/rest/v1/clients?order=created_at.desc"),q("/rest/v1/paiements?order=created_at.desc"),q("/rest/v1/formules?select=*,services(slug,nom)&order=service_id,ordre"),q("/rest/v1/portfolio?order=created_at.desc"),q("/rest/v1/temoignages?order=created_at.desc"),q("/rest/v1/ressources?order=created_at.desc"),q("/rest/v1/services?order=ordre"),q("/rest/v1/partenaires?order=created_at.desc"),q("/rest/v1/commissions_partenaires?select=*&order=created_at.desc"),q("/rest/v1/versements_partenaires?select=*&order=created_at.desc")]);D.payoutHistory=await q("/rest/v1/historique_versements_partenaires?select=*&order=created_at.desc");view()}catch(x){console.error("Chargement admin:",x);login("Impossible de charger les données. Vérifiez la connexion puis reconnectez-vous.")}}
 const go=x=>{v=x;view()};
 const nav=`<div class="top"><h1>DIGITAL WORLD — Admin</h1><div><button class="btn o" onclick="go('home')">Accueil admin</button><button class="btn o" onclick="load()">Actualiser</button><button class="btn o" onclick="out()">Déconnexion</button></div></div>`;
 const paid=D=>D.p.filter(x=>x.statut=="confirme");
@@ -105,17 +105,64 @@ function commissionRates(){return [
  ["Logo, flyer ou affiche à l’unité","5,00 %"],["Pack graphique complet","5,00 %"]
 ]}
 function partenariats(){
- const p=D.partners[0],pending=D.commissions.filter(x=>x.statut==="en_attente"),paidRows=D.commissions.filter(x=>x.statut==="payee"),link=p?"https://amosceaf.github.io/Digital-WORLD/?ref="+encodeURIComponent(p.code):"";
+ const p=D.partners[0],pending=D.commissions.filter(x=>x.statut==="en_attente"&&!x.versement_id),paidRows=D.commissions.filter(x=>x.statut==="payee"),link=p?"https://amosceaf.github.io/Digital-WORLD/?ref="+encodeURIComponent(p.code):"";
  const rateCards=commissionRates().map(x=>`<p>${esc(x[0])}<br><b>${x[1]}</b></p>`).join("");
- return `<h2>Partenariats et parrainages</h2><p class="mu">Les taux sont affichés en pourcentage. La valeur en FCFA d’une commission est consultable en ouvrant son détail. Une commission est générée uniquement après encaissement intégral confirmé.</p>
- <div class="grid"><div class="card"><span class="mu">Commissions générées</span><div class="big">${D.commissions.length}</div></div><div class="card"><span class="mu">Commissions à verser</span><div class="big">${pending.length}</div></div><div class="card"><span class="mu">Commissions déjà payées</span><div class="big">${paidRows.length}</div></div></div>
+ const payoutStatus={planifie:"Prévu",reporte:"Reporté",paye:"Payé",annule:"Annulé"};
+ const historyLabels={planifie:"Versement planifié",confirme:"Paiement confirmé",annule:"Paiement annulé",reporte:"Paiement reporté"};
+ const payouts=D.payouts.map(x=>{
+   const events=(D.payoutHistory||[]).filter(e=>e.versement_id===x.id);
+   const canAct=["planifie","reporte"].includes(x.statut_paiement);
+   return `<div class="card"><b>Versement #DWP-${String(x.id).padStart(6,"0")}</b> <span class="tag">${payoutStatus[x.statut_paiement]||esc(x.statut_paiement)}</span>
+   <p><b>${fmt(x.montant_fcfa)}</b></p><p class="mu">Date prévue : ${x.date_prevue?fd(x.date_prevue):"Non définie"}<br>Date réelle du paiement : ${x.date_payee?fd(x.date_payee):"—"}<br>Date de confirmation : ${x.date_confirmation?fd(x.date_confirmation):"—"}<br>Créé le : ${fd(x.created_at)}<br>Référence Wave : ${esc(x.reference_wave||"En attente")}</p>
+   ${canAct?`<div class="grid"><button class="btn" onclick="confirmPartnerPayout(${x.id})">Confirmer le paiement</button><button class="btn o" onclick="postponePartnerPayout(${x.id})">Reporter le paiement</button><button class="btn r" onclick="cancelPartnerPayout(${x.id})">Annuler le paiement</button></div>`:""}
+   ${x.note?`<p class="mu">Note : ${esc(x.note)}</p>`:""}
+   <details><summary>Historique des opérations (${events.length})</summary>${events.length?events.map(e=>`<p class="mu"><b>${esc(historyLabels[e.action]||e.action)}</b> — ${fd(e.created_at)}${e.ancienne_date_prevue?"<br>Ancienne date prévue : "+fd(e.ancienne_date_prevue):""}${e.nouvelle_date_prevue?"<br>Nouvelle date prévue : "+fd(e.nouvelle_date_prevue):""}${e.reference_wave?"<br>Référence : "+esc(e.reference_wave):""}${e.details?"<br>Motif / note : "+esc(e.details):""}</p>`).join(""):'<p class="mu">Aucun événement enregistré.</p>'}</details></div>`;
+ }).join("");
+ return `<h2>Partenariats et parrainages</h2><p class="mu">Gestion des paiements du partenaire : planification, confirmation, annulation, report et historique horodaté. Un paiement n’est marqué « Payé » qu’après vérification effective du transfert Wave et saisie de sa référence.</p>
+ <div class="grid"><div class="card"><span class="mu">Commissions générées</span><div class="big">${D.commissions.length}</div></div><div class="card"><span class="mu">Commissions à verser</span><div class="big">${pending.length}</div></div><div class="card"><span class="mu">Commissions déjà payées</span><div class="big">${paidRows.length}</div></div><div class="card"><span class="mu">Versements enregistrés</span><div class="big">${D.payouts.length}</div></div></div>
  ${p?`<div class="card"><h3>Partenaire actif</h3><b>${esc(p.nom)}</b><p class="mu">${esc(p.email)} ${p.telephone?"· "+esc(p.telephone):""}</p><p>Code : <span class="tag">${esc(p.code)}</span> · ${p.user_id?"Compte partenaire associé":"Compte partenaire non encore créé"}</p><label>Lien personnel<input readonly id="partnerLink" value="${esc(link)}"></label><button class="btn o" onclick="navigator.clipboard.writeText($('partnerLink').value).then(()=>alert('Lien copié.')).catch(()=>alert('Copiez le lien manuellement.'))">Copier le lien</button><a class="btn" href="./partenaire.html" target="_blank" rel="noopener">Ouvrir l’espace partenaire</a><p class="mu">Le partenaire doit créer son compte avec exactement cette adresse e-mail : ${esc(p.email)}.</p></div>`:`<div class="card"><h3>Créer le premier partenaire</h3><p class="mu">Un seul partenaire est activé pour le moment. Son compte sera associé à l’adresse e-mail indiquée ici.</p><div class="grid"><label>Nom et prénom<input id="newPartnerName" maxlength="120" placeholder="Nom du partenaire"></label><label>Adresse e-mail<input id="newPartnerEmail" type="email" placeholder="partenaire@example.com"></label><label>Téléphone / WhatsApp<input id="newPartnerPhone" placeholder="+225…"></label></div><p>Code de parrainage : <b>DW001</b></p><button class="btn" onclick="createPartner()">Créer le partenaire et son lien</button></div>`}
  <div class="card"><h3>Barème des commissions</h3><div class="grid">${rateCards}</div><p class="mu">Les taux sont appliqués au prix de la prestation. Pour le design graphique, le taux de 5 % s’applique à chaque création à l’unité ainsi qu’au pack complet.</p><p class="mu">Attribution sans expiration : le code est conservé dans le navigateur et le rattachement au client est mémorisé en base de données.</p></div>
- <div class="card"><h3>Enregistrer un versement Wave</h3><p class="mu">Sélectionne les commissions à régler. Leur valeur en FCFA est affichée dans le détail de chaque ligne. Une seule référence Wave est enregistrée pour le versement groupé.</p>
- ${pending.length?pending.map(x=>`<label style="display:flex;align-items:center;gap:9px;margin:8px 0"><input class="commission-check" type="checkbox" value="${x.id}" style="width:auto;margin:0"><span>${esc(x.client_nom)} · ${esc(x.formule_nom)} · <b>${pct(x.taux_commission)}</b> <details><summary>Voir le montant</summary>${fmt(x.montant_commission)}</details></span></label>`).join(""):'<p class="mu">Aucune commission en attente.</p>'}
- <label>Référence de transaction Wave<input id="waveReference" placeholder="Référence du transfert Wave"></label><label>Note (facultatif)<input id="waveNote" placeholder="Période ou précision"></label><button class="btn" onclick="payPartnerCommissions()" ${pending.length?"":"disabled"}>Confirmer le versement des commissions sélectionnées</button></div>
- <h2>Historique des commissions</h2>${D.commissions.length?D.commissions.map(x=>`<div class="card"><b>${esc(x.client_nom)}</b> <span class="tag">${esc(x.statut)}</span><p>${esc(x.formule_nom)} · Taux : <b>${pct(x.taux_commission)}</b></p><details><summary>Afficher la valeur de la commission</summary><p>Montant encaissé : ${fmt(x.montant_encaisse)}<br>Commission calculée : <b>${fmt(x.montant_commission)}</b></p></details><span class="mu">${fd(x.created_at)}</span></div>`).join(""):'<p class="mu">Aucune commission enregistrée pour le moment.</p>'}
- <h2>Historique des paiements Wave</h2>${D.payouts.length?D.payouts.map(x=>`<div class="card"><b>Versement Wave</b> <span class="tag">Payé</span><details><summary>Afficher le montant versé</summary><b>${fmt(x.montant_fcfa)}</b></details><p>Référence : ${esc(x.reference_wave)}</p><span class="mu">${fd(x.created_at)} ${x.note?"· "+esc(x.note):""}</span></div>`).join(""):'<p class="mu">Aucun versement enregistré.</p>'}`;
+ <div class="card"><h3>Planifier un versement</h3><p class="mu">Sélectionne les commissions à regrouper puis indique la date et l’heure prévues. La planification ne confirme pas le paiement et ne marque aucune commission comme payée.</p>
+ ${pending.length?pending.map(x=>`<label style="display:flex;align-items:center;gap:9px;margin:8px 0"><input class="commission-check" type="checkbox" value="${x.id}" style="width:auto;margin:0"><span>${esc(x.client_nom)} · ${esc(x.formule_nom)} · <b>${pct(x.taux_commission)}</b> <details><summary>Voir le montant</summary>${fmt(x.montant_commission)}</details></span></label>`).join(""):'<p class="mu">Aucune commission disponible à planifier.</p>'}
+ <label>Date et heure prévues<input id="payoutDueAt" type="datetime-local"></label><label>Note (facultatif)<input id="payoutNote" placeholder="Période ou précision"></label><button class="btn" onclick="schedulePartnerPayout()" ${pending.length?"":"disabled"}>Planifier le versement</button></div>
+ <h2>Suivi des versements</h2>${payouts||'<p class="mu">Aucun versement planifié ou enregistré.</p>'}
+ <h2>Historique des commissions</h2>${D.commissions.length?D.commissions.map(x=>`<div class="card"><b>${esc(x.client_nom)}</b> <span class="tag">${esc(x.statut)}</span><p>${esc(x.formule_nom)} · Taux : <b>${pct(x.taux_commission)}</b></p><details><summary>Afficher la valeur de la commission</summary><p>Montant encaissé : ${fmt(x.montant_encaisse)}<br>Commission calculée : <b>${fmt(x.montant_commission)}</b></p></details><span class="mu">${fd(x.created_at)}</span></div>`).join(""):'<p class="mu">Aucune commission enregistrée pour le moment.</p>'}`;
+}
+async function schedulePartnerPayout(){
+ const ids=[...document.querySelectorAll(".commission-check:checked")].map(x=>Number(x.value));
+ const raw=$("payoutDueAt")?.value,note=$("payoutNote")?.value.trim()||null;
+ if(!ids.length)return alert("Sélectionne au moins une commission.");
+ if(!raw)return alert("Indique la date et l’heure prévues.");
+ const due=new Date(raw);if(Number.isNaN(due.getTime()))return alert("Date prévue invalide.");
+ if(!confirm("Planifier ce versement sans le marquer comme payé ?"))return;
+ const r=await api("/rest/v1/rpc/planifier_versement_partenaire",{method:"POST",body:JSON.stringify({p_commission_ids:ids,p_date_prevue:due.toISOString(),p_note:note})});
+ if(!r.ok)return alert("Planification impossible : "+await r.text());
+ await load();alert("Versement planifié. Les commissions restent en attente jusqu’à la confirmation réelle du paiement.");
+}
+async function confirmPartnerPayout(id){
+ const reference=prompt("Après avoir vérifié le transfert reçu sur Wave, saisis sa référence :");
+ if(!reference||reference.trim().length<3)return;
+ if(!confirm("Confirmer que le transfert a réellement été reçu et vérifié sur Wave ?"))return;
+ const r=await api("/rest/v1/rpc/confirmer_versement_partenaire",{method:"POST",body:JSON.stringify({p_versement_id:id,p_reference_wave:reference.trim()})});
+ if(!r.ok)return alert("Confirmation impossible : "+await r.text());
+ await load();alert("Paiement confirmé et opération horodatée.");
+}
+async function cancelPartnerPayout(id){
+ const reason=prompt("Motif de l’annulation (facultatif) :")||null;
+ if(!confirm("Annuler ce versement ? Les commissions seront libérées et resteront en attente."))return;
+ const r=await api("/rest/v1/rpc/annuler_versement_partenaire",{method:"POST",body:JSON.stringify({p_versement_id:id,p_raison:reason})});
+ if(!r.ok)return alert("Annulation impossible : "+await r.text());
+ await load();alert("Versement annulé. Les commissions sont de nouveau disponibles.");
+}
+async function postponePartnerPayout(id){
+ const raw=prompt("Nouvelle date et heure prévues (format : AAAA-MM-JJTHH:MM) :");
+ if(!raw)return;
+ const due=new Date(raw);if(Number.isNaN(due.getTime()))return alert("Date prévue invalide.");
+ const reason=prompt("Motif du report (facultatif) :")||null;
+ if(!confirm("Enregistrer le report ? L’ancienne date sera conservée dans l’historique."))return;
+ const r=await api("/rest/v1/rpc/reporter_versement_partenaire",{method:"POST",body:JSON.stringify({p_versement_id:id,p_nouvelle_date_prevue:due.toISOString(),p_raison:reason})});
+ if(!r.ok)return alert("Report impossible : "+await r.text());
+ await load();alert("Nouvelle date enregistrée et ancienne date conservée dans l’historique.");
 }
 async function createPartner(){
  const nom=$("newPartnerName")?.value.trim(),email=$("newPartnerEmail")?.value.trim().toLowerCase(),telephone=$("newPartnerPhone")?.value.trim();
