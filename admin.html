@@ -194,7 +194,9 @@ function partenariats(){
  <h2>Suivi des versements</h2>${payouts||'<div class="card"><p class="mu">Aucun versement planifié pour le moment. C’est pourquoi les boutons « Confirmer le paiement », « Reporter le paiement » et « Annuler le paiement » ne sont pas encore affichés. Ils apparaîtront ensemble sur chaque fiche dès qu’un versement aura été planifié.</p></div>'}
  <h2>Historique des commissions</h2>${D.commissions.length?D.commissions.map(x=>`<div class="card"><b>${esc(x.client_nom)}</b> <span class="tag">${esc(x.statut)}</span><p>${esc(x.formule_nom)} · Taux : <b>${pct(x.taux_commission)}</b></p><details><summary>Afficher la valeur de la commission</summary><p>Montant encaissé : ${fmt(x.montant_encaisse)}<br>Commission calculée : <b>${fmt(x.montant_commission)}</b></p></details><span class="mu">${fdt(x.created_at)}</span></div>`).join(""):'<p class="mu">Aucune commission enregistrée pour le moment.</p>'}`;
 }
-function openPartner(id){selectedPartnerId=id;view()}\nfunction closePartner(){selectedPartnerId=null;view()}\nasync function schedulePartnerPayout(){
+function openPartner(id){selectedPartnerId=id;view()}
+function closePartner(){selectedPartnerId=null;view()}
+async function schedulePartnerPayout(){
  const ids=[...document.querySelectorAll(".commission-check:checked")].map(x=>Number(x.value));
  const selectedPartners=[...new Set(D.commissions.filter(x=>ids.includes(Number(x.id))).map(x=>String(x.partenaire_id)))];
  if(selectedPartners.length>1)return alert("Sélectionne les commissions d’un seul partenaire à la fois pour planifier son versement.");
