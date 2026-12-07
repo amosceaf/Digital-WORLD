@@ -29,7 +29,8 @@ const SB="https://uovmmgfivqwdbvhtvykq.supabase.co",KEY="sb_publishable_NMaw8s0l
 let token=null,partner=null;
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;',"'":"&#39;"}[c]));
 const fmt=n=>Number(n||0).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," ")+" FCFA";
-const date=d=>new Date(d).toLocaleString("fr-FR");\nconst pct=n=>Number(n||0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" %";
+const date=d=>new Date(d).toLocaleString("fr-FR");
+const pct=n=>Number(n||0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" %";
 function say(t){$("message").textContent=t}
 async function authRequest(path,body){const r=await fetch(SB+path,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.msg||j.message||j.error_description||"Authentification impossible.");return j}
 async function signup(){const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(!email||password.length<8)return say("Saisis l’adresse e-mail enregistrée par l’administrateur et un mot de passe d’au moins 8 caractères.");try{await authRequest("/auth/v1/signup",{email,password});say("Compte créé. Si la confirmation par e-mail est activée, confirme ton adresse puis connecte-toi. Le compte doit utiliser exactement l’adresse enregistrée par Digital World.")}catch(e){say(e.message)}}
