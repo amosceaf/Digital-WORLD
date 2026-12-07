@@ -99,9 +99,9 @@ function home(){const n=D.c.filter(x=>x.statut=="nouvelle").length,u=D.m.filter(
  const T=[["commandes","🧾","Commandes",`${D.c.length} au total · ${n} nouvelle(s)`],["clients","👥","Clients",`${D.cl.length} client(s)`],["messages","✉️","Messages",`${D.m.length} reçus · ${u} non lu(s)`],["revenus","💰","Revenus",`Ce mois : ${fmt(mm)}`],["statistiques","📊","Statistiques","Activité et performances du site"],["modification","✏️","Modification","Modifier les contenus et tarifs du site"],["tarifs","🏷️","Services et tarifs",`${D.f.length} formules`],["portfolio","🖼️","Portfolio",`${D.pf.length} réalisation(s)`],["temoignages","⭐","Témoignages",`${D.t.length} témoignage(s)`],["ressources","📚","Ressources",`${D.r.length} article(s)`],["partenariats","🤝","Partenariats et parrainages",`${D.partners.length} partenaire(s) · ${D.commissions.length} commission(s)`]];
  return `<div class="tiles">${T.map(t=>`<button class="tile" onclick="go('${t[0]}')"><i>${t[1]}</i><b>${t[2]}</b><span>${t[3]}</span></button>`).join("")}</div><p class="mu">Revenus confirmés au total : ${fmt(tot)}</p>`}
 
-function pct(n){return Number(n||0).toLocaleString("fr-FR",{minimumFractionDigits:0,maximumFractionDigits:4})+" %"}
+function pct(n){return Number(n||0).toLocaleString("fr-FR",{minimumFractionDigits:0,maximumFractionDigits:6})+" %"}
 function commissionRates(){return [
- ["Site vitrine","2,125 %"],["Site professionnel","2,6154 %"],["Site avancé","2,4474 %"],["Site e-commerce","2,5 %"],
+ ["Site vitrine","2,125 %"],["Site professionnel","2,615385 %"],["Site avancé","2,447368 %"],["Site e-commerce","2,5 %"],
  ["Logo, flyer ou affiche à l’unité","5 %"],["Pack graphique complet","5 %"]
 ]}
 function partenariats(){
