@@ -71,13 +71,39 @@ input::placeholder,textarea::placeholder{color:#788397}
 input:focus,select:focus,textarea:focus{outline:2px solid rgba(183,216,59,.35);border-color:#91b51f}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
+
+html[data-admin-theme="corail"]{--bg:#fffaf7;--sf:#fff;--tx:#292b35;--mu:#73737d;--bd:#f0ded9;--ac:#34343d;--gd:#f27668;color-scheme:light}
+html[data-admin-theme="corail"] body{background:linear-gradient(180deg,#fff7f3,#fff 45%)!important;color:var(--tx)!important}
+html[data-admin-theme="corail"] .top,html[data-admin-theme="corail"] .card,html[data-admin-theme="corail"] .tile{background:#fff!important;color:var(--tx)!important;border-color:var(--bd)!important}
+html[data-admin-theme="corail"] h1,html[data-admin-theme="corail"] h2,html[data-admin-theme="corail"] h3,html[data-admin-theme="corail"] b,html[data-admin-theme="corail"] label{color:var(--tx)!important}
+html[data-admin-theme="corail"] .mu{color:var(--mu)!important}
+html[data-admin-theme="corail"] .btn{background:#f27668!important;color:#fff!important;border-color:#f27668!important}
+html[data-admin-theme="corail"] .btn.o{background:#fff!important;color:#34343d!important;border-color:#edc5bd!important}
+html[data-admin-theme="corail"] .btn.r{background:#b94f49!important;color:#fff!important}
+html[data-admin-theme="corail"] input,html[data-admin-theme="corail"] select,html[data-admin-theme="corail"] textarea{background:#fff!important;color:#292b35!important;border-color:#e8d7d2!important}
+html[data-admin-theme="corail"] .tag{background:#fff0ec!important;color:#9e4d43!important;border-color:#f0d0c8!important}
+html[data-admin-theme="noir"]{--bg:#090b10;--sf:#151922;--tx:#f4f5f7;--mu:#a9b0bd;--bd:#303744;--ac:#ff8a7d;--gd:#ff7668;color-scheme:dark}
+html[data-admin-theme="noir"] body{background:radial-gradient(ellipse at 50% 0%,rgba(255,118,104,.12),transparent 42%),#090b10!important;color:var(--tx)!important}
+html[data-admin-theme="noir"] .top{background:#10141c!important;color:var(--tx)!important;border:1px solid var(--bd)}
+html[data-admin-theme="noir"] .card,html[data-admin-theme="noir"] .tile{background:#151922!important;color:var(--tx)!important;border-color:var(--bd)!important}
+html[data-admin-theme="noir"] h1,html[data-admin-theme="noir"] h2,html[data-admin-theme="noir"] h3,html[data-admin-theme="noir"] b,html[data-admin-theme="noir"] label{color:var(--tx)!important}
+html[data-admin-theme="noir"] .mu{color:var(--mu)!important}
+html[data-admin-theme="noir"] .btn{background:#ff7668!important;color:#17191f!important;border-color:#ff7668!important}
+html[data-admin-theme="noir"] .btn.o{background:transparent!important;color:var(--tx)!important;border-color:#4b5565!important}
+html[data-admin-theme="noir"] .btn.r{background:#b94f49!important;color:#fff!important}
+html[data-admin-theme="noir"] input,html[data-admin-theme="noir"] select,html[data-admin-theme="noir"] textarea{background:#0e1219!important;color:var(--tx)!important;border-color:#3a4351!important}
+html[data-admin-theme="noir"] .tag{background:#25202a!important;color:#ffb0a6!important;border-color:#60413f!important}
+
 </style></head><body><main id="m"></main>
 <script>
 const SB="https://uovmmgfivqwdbvhtvykq.supabase.co",KEY="sb_publishable_NMaw8s0lm_Z1capmUmYlmw_cwwDBA38";
 const ST={nouvelle:"Nouvelle commande",attente_confirmation:"En attente de confirmation",confirmee:"Confirmée",en_cours:"En cours de réalisation",attente_validation_client:"En attente de validation du client",terminee:"Terminée",annulee:"Annulée"};
 const SV={sites:"Création de sites",social:"Réseaux sociaux",design:"Design graphique",saas:"Solutions SaaS"};
 const PV={manuel:"Manuel",saaspay:"SaaS Pay",orange_money:"Orange Money",wave:"Wave",mtn_money:"MTN Money",carte:"Carte bancaire"};
-let tok=null,v="home",D={c:[],m:[],cl:[],p:[],f:[],pf:[],t:[],r:[],s:[],partners:[],commissions:[],payouts:[],payoutHistory:[]},flt="";
+let tok=null,v="home",adminTheme="corail",D={c:[],m:[],cl:[],p:[],f:[],pf:[],t:[],r:[],s:[],partners:[],commissions:[],payouts:[],payoutHistory:[]},flt="";
+function applyAdminTheme(t){adminTheme=t==="noir"?"noir":"corail";document.documentElement.setAttribute("data-admin-theme",adminTheme);try{localStorage.setItem("dw_admin_theme",adminTheme)}catch(e){}}
+function initAdminTheme(){let t="corail";try{t=localStorage.getItem("dw_admin_theme")||"corail"}catch(e){}applyAdminTheme(t)}
+initAdminTheme();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>Number(n||0).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," ")+" FCFA";
 const fd=d=>new Date(d).toLocaleString("fr-FR");
@@ -92,11 +118,11 @@ async function start(){const r=await api("/rest/v1/rpc/devenir_admin",{method:"P
 async function load(){const q=p=>api(p).then(r=>{if(r.status==401)throw 0;return r.json()});
  try{[D.c,D.m,D.cl,D.p,D.f,D.pf,D.t,D.r,D.s,D.partners,D.commissions,D.payouts]=await Promise.all([q("/rest/v1/commandes?select=*,clients(nom,entreprise,email,whatsapp)&order=created_at.desc"),q("/rest/v1/messages?order=created_at.desc"),q("/rest/v1/clients?order=created_at.desc"),q("/rest/v1/paiements?order=created_at.desc"),q("/rest/v1/formules?select=*,services(slug,nom)&order=service_id,ordre"),q("/rest/v1/portfolio?order=created_at.desc"),q("/rest/v1/temoignages?order=created_at.desc"),q("/rest/v1/ressources?order=created_at.desc"),q("/rest/v1/services?order=ordre"),q("/rest/v1/partenaires?order=created_at.desc"),q("/rest/v1/commissions_partenaires?select=*&order=created_at.desc"),q("/rest/v1/versements_partenaires?select=*&order=created_at.desc")]);D.payoutHistory=await q("/rest/v1/historique_versements_partenaires?select=*&order=created_at.desc");view()}catch(x){console.error("Chargement admin:",x);login("Impossible de charger les données. Vérifiez la connexion puis reconnectez-vous.")}}
 const go=x=>{v=x;view()};
-const nav=`<div class="top"><h1>DIGITAL WORLD — Admin</h1><div><button class="btn o" onclick="go('home')">Accueil admin</button><button class="btn o" onclick="load()">Actualiser</button><button class="btn o" onclick="out()">Déconnexion</button></div></div>`;
+const nav=`<div class="top"><h1>DIGITAL WORLD — Admin</h1><div><button class="btn o" onclick="go('home')">Accueil admin</button><button class="btn o" onclick="go('parametres')">Paramètres</button><button class="btn o" onclick="load()">Actualiser</button><button class="btn o" onclick="out()">Déconnexion</button></div></div>`;
 const paid=D=>D.p.filter(x=>x.statut=="confirme");
-function view(){m.innerHTML=nav+({home,commandes:cmd,messages:msgs,clients:cls,revenus:rev,tarifs,portfolio:pf,temoignages:tm,ressources:res,statistiques:stats,modification,partenariats}[v]||home)()}
+function view(){m.innerHTML=nav+({home,commandes:cmd,messages:msgs,clients:cls,revenus:rev,tarifs,portfolio:pf,temoignages:tm,ressources:res,statistiques:stats,modification,partenariats,parametres}[v]||home)()}
 function home(){const n=D.c.filter(x=>x.statut=="nouvelle").length,u=D.m.filter(x=>!x.lu).length,mo=new Date().toISOString().slice(0,7),tot=paid(D).reduce((a,x)=>a+x.montant_fcfa,0),mm=paid(D).filter(x=>x.created_at.slice(0,7)==mo).reduce((a,x)=>a+x.montant_fcfa,0);
- const T=[["commandes","🧾","Commandes",`${D.c.length} au total · ${n} nouvelle(s)`],["clients","👥","Clients",`${D.cl.length} client(s)`],["messages","✉️","Messages",`${D.m.length} reçus · ${u} non lu(s)`],["revenus","💰","Revenus",`Ce mois : ${fmt(mm)}`],["statistiques","📊","Statistiques","Activité et performances du site"],["modification","✏️","Modification","Modifier les contenus et tarifs du site"],["tarifs","🏷️","Services et tarifs",`${D.f.length} formules`],["portfolio","🖼️","Portfolio",`${D.pf.length} réalisation(s)`],["temoignages","⭐","Témoignages",`${D.t.length} témoignage(s)`],["ressources","📚","Ressources",`${D.r.length} article(s)`],["partenariats","🤝","Partenariats et parrainages",`${D.partners.length} partenaire(s) · ${D.commissions.length} commission(s)`]];
+ const T=[["commandes","🧾","Commandes",`${D.c.length} au total · ${n} nouvelle(s)`],["clients","👥","Clients",`${D.cl.length} client(s)`],["messages","✉️","Messages",`${D.m.length} reçus · ${u} non lu(s)`],["revenus","💰","Revenus",`Ce mois : ${fmt(mm)}`],["statistiques","📊","Statistiques","Activité et performances du site"],["modification","✏️","Modification","Modifier les contenus et tarifs du site"],["tarifs","🏷️","Services et tarifs",`${D.f.length} formules`],["portfolio","🖼️","Portfolio",`${D.pf.length} réalisation(s)`],["temoignages","⭐","Témoignages",`${D.t.length} témoignage(s)`],["ressources","📚","Ressources",`${D.r.length} article(s)`],["partenariats","🤝","Partenariats et parrainages",`${D.partners.length} partenaire(s) · ${D.commissions.length} commission(s)`],["parametres","⚙️","Paramètres","Thème et sécurité du compte administrateur"]];
  return `<div class="tiles">${T.map(t=>`<button class="tile" onclick="go('${t[0]}')"><i>${t[1]}</i><b>${t[2]}</b><span>${t[3]}</span></button>`).join("")}</div><p class="mu">Revenus confirmés au total : ${fmt(tot)}</p>`}
 
 function pct(n){return Number(n||0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" %"}
@@ -105,6 +131,27 @@ function commissionRates(){return [
  ["Site vitrine","2,13 %"],["Site professionnel","2,62 %"],["Site avancé","2,45 %"],["Site e-commerce","2,50 %"],
  ["Logo, flyer ou affiche à l’unité","5,00 %"],["Pack graphique complet","5,00 %"]
 ]}
+
+function parametres(){
+ return '<h2>Paramètres de l’administration</h2>'+
+ '<div class="card"><h3>Apparence</h3><p class="mu">Choisis l’apparence de ton espace Admin. Le choix est conservé sur cet appareil.</p><label for="adminThemeSelect">Thème</label><select id="adminThemeSelect" onchange="applyAdminTheme(this.value)">'+
+ '<option value="corail" '+(adminTheme==="corail"?"selected":"") +'>Blanc et corail — couleurs du site public</option><option value="noir" '+(adminTheme==="noir"?"selected":"") +'>Noir — mode sombre</option></select>'+
+ '<div class="grid"><div><div style="height:48px;border-radius:10px;background:#fff;border:1px solid #f0ded9"></div><b>Blanc & corail</b><p class="mu">Fond blanc, surfaces claires et boutons corail.</p></div><div><div style="height:48px;border-radius:10px;background:#090b10;border:1px solid #303744"></div><b>Noir</b><p class="mu">Fond noir, cartes sombres et accent corail.</p></div></div></div>'+
+ '<div class="card"><h3>Sécurité du compte</h3><p class="mu">Modifie le mot de passe de ton compte administrateur connecté. Choisis un mot de passe robuste d’au moins 8 caractères.</p><label>Nouveau mot de passe<input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="8 caractères minimum"></label><label>Confirmer le nouveau mot de passe<input id="adminConfirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Répète le nouveau mot de passe"></label><button class="btn" onclick="changeAdminPassword()">Enregistrer le nouveau mot de passe</button></div>';
+}
+async function changeAdminPassword(){
+ const a=$("adminNewPassword")?.value||"",b=$("adminConfirmPassword")?.value||"";
+ if(!tok)return alert("Ta session a expiré. Reconnecte-toi.");
+ if(a.length<8)return alert("Le mot de passe doit contenir au moins 8 caractères.");
+ if(a!==b)return alert("Les deux mots de passe ne correspondent pas.");
+ if(!confirm("Confirmer la modification du mot de passe administrateur ?"))return;
+ const r=await fetch(SB+"/auth/v1/user",{method:"PUT",headers:{apikey:KEY,Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({password:a})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)return alert("Modification impossible : "+(j.msg||j.message||j.error_description||"Vérifie ta session et réessaie."));
+ $("adminNewPassword").value="";$("adminConfirmPassword").value="";
+ alert("Mot de passe administrateur modifié avec succès.");
+}
+
 function partenariats(){
  const p=D.partners[0],pending=D.commissions.filter(x=>x.statut==="en_attente"&&!x.versement_id),paidRows=D.commissions.filter(x=>x.statut==="payee"),link=p?"https://amosceaf.github.io/Digital-WORLD/?ref="+encodeURIComponent(p.code):"";
  const rateCards=commissionRates().map(x=>`<p>${esc(x[0])}<br><b>${x[1]}</b></p>`).join("");
