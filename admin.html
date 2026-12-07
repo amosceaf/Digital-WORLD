@@ -242,6 +242,55 @@ a.btn{display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:760px){.v2-head{display:block;padding:19px;border-radius:8px 18px 8px 18px}.v2-head h2{font-size:22px}.v2-head-actions{margin-top:15px}.v2-head-actions button{flex:1;padding:11px 8px}.v2-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v2-kpi{padding:12px}.v2-kpi strong{font-size:24px}.v2-filter-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.v2-content-grid{grid-template-columns:1fr}.v2-lower-grid{grid-template-columns:1fr}.v2-rank-stack{grid-template-columns:1fr 1fr}.v2-panel{padding:13px}.v2-chart-panel{min-height:0}.v2-log{padding:12px}.v2-filter{padding:13px}}
 @media(max-width:420px){.v2-rank-stack{grid-template-columns:1fr}.v2-head-actions button{font-size:10px}.v2-filter-fields{gap:7px}.v2-periods{gap:4px}.v2-periods button{padding:7px 9px}.v2-pagination{align-items:flex-start;flex-direction:column}.v2-kpi em{font-size:8px}}
 
+
+/* Observatoire : le thème suit réellement le choix d'apparence de l'administration */
+html[data-admin-theme="noir"] .v2-shell{color:#f1f3f7}
+html[data-admin-theme="noir"] .v2-head{background:#080d18;border:1px solid #293449}
+html[data-admin-theme="noir"] .v2-kpi,
+html[data-admin-theme="noir"] .v2-filter,
+html[data-admin-theme="noir"] .v2-panel,
+html[data-admin-theme="noir"] .v2-log{background:#171f2e;border-color:#2b374a;color:#edf1f7;box-shadow:none}
+html[data-admin-theme="noir"] .v2-kpi small,
+html[data-admin-theme="noir"] .v2-kpi em,
+html[data-admin-theme="noir"] .v2-panel-head p,
+html[data-admin-theme="noir"] .v2-log-head p,
+html[data-admin-theme="noir"] .v2-pagination,
+html[data-admin-theme="noir"] .v2-footnote{color:#a6b1c2}
+html[data-admin-theme="noir"] .v2-kpi strong,
+html[data-admin-theme="noir"] .v2-filter-heading h3,
+html[data-admin-theme="noir"] .v2-log-head h3,
+html[data-admin-theme="noir"] .v2-panel-head h3,
+html[data-admin-theme="noir"] .v2-panel-title h3,
+html[data-admin-theme="noir"] .v2-rank-top b{color:#f4f6fa}
+html[data-admin-theme="noir"] .v2-periods button{background:#202b3d;border-color:#354258;color:#c4ccda}
+html[data-admin-theme="noir"] .v2-periods button.active{background:#ff8069;border-color:#ff8069;color:#171923}
+html[data-admin-theme="noir"] .v2-filter-fields label{color:#aab5c6}
+html[data-admin-theme="noir"] .v2-filter-fields input,
+html[data-admin-theme="noir"] .v2-filter-fields select{background:#0e1624;border-color:#354258;color:#f1f3f7;color-scheme:dark}
+html[data-admin-theme="noir"] .v2-column-value{color:#d4dbea}
+html[data-admin-theme="noir"] .v2-column-track{background:#303b4d}
+html[data-admin-theme="noir"] .v2-column-item small{color:#a6b1c2}
+html[data-admin-theme="noir"] .v2-panel-title>span{background:#3a2930;color:#ff9a83}
+html[data-admin-theme="noir"] .v2-rank-no{background:#293548;color:#c3ccda}
+html[data-admin-theme="noir"] .v2-rank-name{color:#c4ccda}
+html[data-admin-theme="noir"] .v2-track{background:#303b4d}
+html[data-admin-theme="noir"] .v2-live-dot{background:#203a35;color:#8bd5b4}
+html[data-admin-theme="noir"] .v2-log-head>span{background:#273347;color:#d0d8e5}
+html[data-admin-theme="noir"] .v2-log .visit-table-wrap{border-color:#303b4d}
+html[data-admin-theme="noir"] .v2-log .visit-table th{background:#202b3d;color:#b7c2d2;border-color:#354258}
+html[data-admin-theme="noir"] .v2-log .visit-table td{color:#c7d0de;border-color:#303b4d}
+html[data-admin-theme="noir"] .v2-log .visit-table td strong,
+html[data-admin-theme="noir"] .v2-country{color:#f0f3f8}
+html[data-admin-theme="noir"] .v2-log .visit-table code{background:#293548;color:#ff9a83}
+html[data-admin-theme="noir"] .v2-page-btn{background:#202b3d;border-color:#3a465a;color:#e0e6ef}
+html[data-admin-theme="noir"] .v2-page-btn:disabled{opacity:.35}
+html[data-admin-theme="noir"] .v2-filter-heading>button{color:#ff9a83}
+html[data-admin-theme="noir"] .v2-column-track i{background:linear-gradient(180deg,#ffad98,#ff705d)}
+html[data-admin-theme="noir"] .v2-log .visit-table tbody tr:nth-child(even){background:#1b2637}
+html[data-admin-theme="noir"] .v2-log .visit-table tbody tr:hover{background:#263247}
+html[data-admin-theme="noir"] .v2-log .visit-table td,
+html[data-admin-theme="noir"] .v2-log .visit-table th{border-bottom-color:#303b4d}
+html[data-admin-theme="noir"] .v2-shell .v2-chart-panel svg circle{fill:#171f2e!important}
 </style></head><body><main id="m"></main>
 <script>
 const SB="https://uovmmgfivqwdbvhtvykq.supabase.co",KEY="sb_publishable_NMaw8s0lm_Z1capmUmYlmw_cwwDBA38";
