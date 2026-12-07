@@ -184,7 +184,17 @@ a.btn{display:inline-flex;align-items:center;justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-</style></head><body><main id="m"></main>
+</style></head><body><main id="m"><div class="card" style="max-width:420px;margin:48px auto"><h1>Administration — DIGITAL WORLD</h1><p class="mu">Chargement de l’espace administrateur…</p><noscript><p>JavaScript doit être activé pour utiliser cette page.</p></noscript></div></main>
+<script>
+window.addEventListener("error",function(e){
+ const root=document.getElementById("m");
+ if(root)root.innerHTML='<div class="card" style="max-width:520px;margin:40px auto"><h1>Chargement interrompu</h1><p>Une erreur empêche l’espace administrateur de s’afficher.</p><p class="mu">Détail technique : '+String(e.message||"erreur JavaScript").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})+'</p><button class="btn" onclick="location.reload()">Réessayer</button></div>';
+});
+window.addEventListener("unhandledrejection",function(e){
+ const root=document.getElementById("m");
+ if(root)root.innerHTML='<div class="card" style="max-width:520px;margin:40px auto"><h1>Connexion interrompue</h1><p>Une opération de chargement a échoué.</p><p class="mu">Vérifie ta connexion puis réessaie.</p><button class="btn" onclick="location.reload()">Réessayer</button></div>';
+});
+</script>
 <script>
 const SB="https://uovmmgfivqwdbvhtvykq.supabase.co",KEY="sb_publishable_NMaw8s0lm_Z1capmUmYlmw_cwwDBA38";
 const ST={nouvelle:"Nouvelle commande",attente_confirmation:"En attente de confirmation",confirmee:"Confirmée",en_cours:"En cours de réalisation",attente_validation_client:"En attente de validation du client",terminee:"Terminée",annulee:"Annulée"};
