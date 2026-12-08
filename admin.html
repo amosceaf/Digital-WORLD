@@ -615,73 +615,43 @@ async function addPay(){const o=D.c.find(c=>c.id==pc.value),a=Number(pm.value);i
 let latestReceiptId=null;
 function receiptNumber(p){return "DW-"+new Date(p.created_at||Date.now()).getFullYear()+"-"+String(p.id).padStart(6,"0")}
 function receiptTimeline(p){const a=D.p.filter(x=>String(x.commande_id)===String(p.commande_id)&&x.statut==="confirme").sort((x,y)=>new Date(x.created_at)-new Date(y.created_at)||Number(x.id)-Number(y.id));let prev=0,cur=0;for(const x of a){if(String(x.id)===String(p.id)){cur=prev+Number(x.montant_fcfa||0);break}prev+=Number(x.montant_fcfa||0)}return {previous:prev,cumulative:cur}}
-function receiptPdfFile(id){
+function receiptData(id){
  const p=D.p.find(x=>String(x.id)===String(id));if(!p){alert("Reçu introuvable.");return null;}
- if(!window.jspdf||!window.jspdf.jsPDF){alert("Le module PDF n'est pas encore chargé. Vérifiez votre connexion Internet puis actualisez la page.");return null;}
- const o=D.c.find(x=>String(x.id)===String(p.commande_id))||{},c=o.clients||D.cl.find(x=>String(x.id)===String(o.client_id))||{},total=Number(o.montant_total_fcfa||0),t=receiptTimeline(p),balance=total?Math.max(0,total-t.cumulative):null;
+ const o=D.c.find(x=>String(x.id)===String(p.commande_id))||{},c=o.clients||D.cl.find(x=>String(x.id)===String(o.client_id))||{};
+ const total=Number(o.montant_total_fcfa||0),t=receiptTimeline(p),balance=total?Math.max(0,total-t.cumulative):null;
  const kind=total&&t.cumulative>=total?(t.previous?"Règlement du solde":"Paiement intégral"):(t.previous?"Versement complémentaire":"Avance");
- const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),left=18,right=192;
- const line=(y)=>{doc.setDrawColor(220,225,230);doc.line(left,y,right,y)};
- const label=(txt,y)=>{doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(105,115,125);doc.text(txt,left,y)};
- const value=(txt,y)=>{doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(30,42,58);doc.text(String(txt),right,y,{align:"right"});};
- doc.setFillColor(23,46,73);doc.rect(0,0,210,43,"F");
- doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(21);doc.text("DIGITAL WORLD",left,19);
- doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text("REÇU DE PAIEMENT",left,29);
- doc.setFontSize(10);doc.text(receiptNumber(p),right,19,{align:"right"});
- doc.setTextColor(70,80,90);doc.setFontSize(9);doc.text("Date : "+new Date(p.created_at).toLocaleString("fr-FR"),left,53);
- doc.setFillColor(239,245,220);doc.roundedRect(left,60,60,9,2,2,"F");doc.setTextColor(75,100,25);doc.setFont("helvetica","bold");doc.setFontSize(9);doc.text(kind,left+4,66);
- doc.setDrawColor(220,225,230);doc.roundedRect(left,78,84,37,2,2,"S");doc.roundedRect(106,78,86,37,2,2,"S");
- doc.setTextColor(105,115,125);doc.setFont("helvetica","bold");doc.setFontSize(8);doc.text("CLIENT",left+5,85);doc.text("PRESTATION",111,85);
- doc.setTextColor(30,42,58);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text(doc.splitTextToSize(String(c.nom||"Client"),72),left+5,93);
- doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text(doc.splitTextToSize(String(c.email||c.whatsapp||""),72),left+5,101);
- doc.setFont("helvetica","bold");doc.setFontSize(10);doc.text(doc.splitTextToSize(String(SV[o.service_slug]||p.service_slug||"Service"),74),111,94);
- doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text("Commande : "+String(o.numero||"—"),111,103);
- label("MONTANT REÇU",132);doc.setFont("helvetica","bold");doc.setFontSize(23);doc.setTextColor(40,60,30);doc.text(fmt(p.montant_fcfa),left,145);
- line(155);
- const items=[["Total convenu",total?fmt(total):"Non renseigné"],["Versements précédents",fmt(t.previous)],["Total encaissé à cette date",fmt(t.cumulative)],["Moyen de paiement",PV[p.fournisseur]||p.fournisseur||"—"],["Référence",p.reference||"—"]];
- let y=165;for(const item of items){label(item[0],y);value(item[1],y);line(y+5);y+=13;}
- doc.setFillColor(243,247,232);doc.roundedRect(left,y+3,174,17,2,2,"F");doc.setTextColor(45,65,25);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("RESTE À PAYER",left+5,y+14);doc.text(balance===null?"À renseigner":fmt(balance),right-5,y+14,{align:"right"});
- doc.setTextColor(105,115,125);doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text("Merci pour votre confiance.",105,270,{align:"center"});doc.setFont("helvetica","bold");doc.text("DIGITAL WORLD — Votre vision, notre créativité",105,277,{align:"center"});
- const safe=receiptNumber(p).replace(/[^a-zA-Z0-9-]/g,"-"),blob=doc.output("blob");
- return new File([blob],safe+".pdf",{type:"application/pdf"});
+ return {p,o,c,total,t,balance,kind};
 }
-function downloadReceiptFile(file){
- if(!file)return;const url=URL.createObjectURL(file),link=document.createElement("a");
- link.href=url;link.download=file.name;link.rel="noopener";link.style.display="none";
- document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+function openReceiptPrint(id){
+ const d=receiptData(id);if(!d)return false;
+ const {p,o,c,total,t,balance,kind}=d;
+ const w=window.open("","_blank");if(!w){alert("Autorisez les fenêtres pop-up pour télécharger ou partager le reçu.");return false;}
+ const rows=[["Total convenu",total?fmt(total):"Non renseigné"],["Versements précédents",fmt(t.previous)],["Total encaissé à cette date",fmt(t.cumulative)],["Moyen de paiement",PV[p.fournisseur]||p.fournisseur||"—"],["Référence",p.reference||"—"],["Reste à payer",balance===null?"À renseigner":fmt(balance)]];
+ const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(receiptNumber(p))+'</title><style>*{box-sizing:border-box}body{font:14px Arial,sans-serif;color:#1e2a3a;margin:0;padding:35px}.top{background:#172e49;color:#fff;padding:24px;border-radius:10px}.top h1{margin:0 0 8px;font-size:24px}.muted{color:#68727d}.pill{display:inline-block;background:#eff5dc;color:#526d13;padding:8px 12px;border-radius:5px;margin:22px 0}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{border:1px solid #dce1e6;border-radius:8px;padding:15px;min-height:95px}.label{font-size:11px;color:#68727d;text-transform:uppercase;margin-bottom:9px}.amount{font-size:28px;font-weight:bold;color:#405f1e;margin:22px 0}.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #e1e5e8}.row b{text-align:right}.thanks{text-align:center;margin-top:45px;color:#68727d;font-size:12px}@media print{body{padding:18mm}.top{print-color-adjust:exact;-webkit-print-color-adjust:exact}.pill{print-color-adjust:exact;-webkit-print-color-adjust:exact}}@media(max-width:520px){body{padding:18px}.cols{grid-template-columns:1fr}}</style></head><body><header class="top"><h1>DIGITAL WORLD</h1><div>REÇU DE PAIEMENT</div><p>'+esc(receiptNumber(p))+'</p></header><p class="muted">Date : '+esc(new Date(p.created_at).toLocaleString("fr-FR"))+'</p><span class="pill">'+esc(kind)+'</span><div class="cols"><section class="panel"><div class="label">Client</div><b>'+esc(c.nom||"Client")+'</b><p>'+esc(c.email||c.whatsapp||"")+'</p></section><section class="panel"><div class="label">Prestation</div><b>'+esc(SV[o.service_slug]||p.service_slug||"Service")+'</b><p>Commande : '+esc(o.numero||"—")+'</p></section></div><div class="amount">'+esc(fmt(p.montant_fcfa))+'</div>'+rows.map(x=>'<div class="row"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join("")+'<p class="thanks">Merci pour votre confiance.<br><b>DIGITAL WORLD — Votre vision, notre créativité</b></p><script>window.onload=function(){setTimeout(function(){window.print()},400)};</script></body></html>';
+ w.document.open();w.document.write(html);w.document.close();return true;
 }
-function printReceipt(id){downloadReceiptFile(receiptPdfFile(id))}
-function receiptClient(id){
- const p=D.p.find(x=>String(x.id)===String(id));if(!p)return {};
- const o=D.c.find(x=>String(x.id)===String(p.commande_id))||{};
- return {p,o,c:o.clients||D.cl.find(x=>String(x.id)===String(o.client_id))||{}};
-}
+function printReceipt(id){openReceiptPrint(id)}
+function receiptClient(id){return receiptData(id)||{}}
 function receiptMessage(id){
- const {p,o,c}=receiptClient(id);if(!p)return "";
- return "Bonjour "+(c.nom||"")+",\nVeuillez trouver ci-joint votre reçu "+receiptNumber(p)+" de "+fmt(p.montant_fcfa)+" pour la commande "+(o.numero||"")+" auprès de DIGITAL WORLD.\nMerci pour votre confiance.";
+ const d=receiptData(id);if(!d)return "";
+ return "Bonjour "+(d.c.nom||"")+",\\nVeuillez trouver ci-joint votre reçu "+receiptNumber(d.p)+" de "+fmt(d.p.montant_fcfa)+" pour la commande "+(d.o.numero||"")+" auprès de DIGITAL WORLD.\\nMerci pour votre confiance.";
 }
-async function shareReceiptWhatsApp(id){
- const {p,c}=receiptClient(id);if(!p)return alert("Reçu introuvable.");
- const phone=String(c.whatsapp||"").replace(/\D/g,"").replace(/^0/,"225");
+function shareReceiptWhatsApp(id){
+ const d=receiptData(id);if(!d)return;
+ const phone=String(d.c.whatsapp||"").replace(/\\D/g,"").replace(/^0/,"225");
  if(!phone)return alert("Aucun numéro WhatsApp n'est enregistré pour ce client.");
- const file=receiptPdfFile(id);if(!file)return;
- const message=receiptMessage(id);
- if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-  try{await navigator.share({files:[file],title:"Reçu "+receiptNumber(p),text:message});return;}catch(e){if(e.name==="AbortError")return;}
- }
- downloadReceiptFile(file);
- window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(message),"_blank","noopener");
- alert("Le reçu a été téléchargé. Joignez le PDF téléchargé dans la conversation WhatsApp.");
+ if(!openReceiptPrint(id))return;
+ window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(receiptMessage(id)),"_blank","noopener");
+ alert("Dans la fenêtre du reçu, choisissez « Enregistrer au format PDF », puis joignez ce PDF dans WhatsApp.");
 }
 function emailReceipt(id){
- const {p,c}=receiptClient(id);if(!p)return alert("Reçu introuvable.");
- if(!c.email)return alert("Aucune adresse e-mail n'est enregistrée pour ce client.");
- const file=receiptPdfFile(id);if(!file)return;
- downloadReceiptFile(file);
- const subject="Votre reçu de paiement "+receiptNumber(p)+" — DIGITAL WORLD";
- const body=receiptMessage(id)+"\n\nLe reçu PDF vient d'être téléchargé. Merci de le joindre à cet e-mail avant l'envoi.";
- window.location.href="mailto:"+encodeURIComponent(c.email)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
- alert("Le PDF a été téléchargé. Ajoutez-le en pièce jointe dans votre application e-mail avant l'envoi.");
+ const d=receiptData(id);if(!d)return;
+ if(!d.c.email)return alert("Aucune adresse e-mail n'est enregistrée pour ce client.");
+ if(!openReceiptPrint(id))return;
+ const subject="Votre reçu de paiement "+receiptNumber(d.p)+" — DIGITAL WORLD";
+ const body=receiptMessage(id)+"\\n\\nVeuillez trouver le reçu PDF en pièce jointe.";
+ window.location.href="mailto:"+encodeURIComponent(d.c.email)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+ alert("Enregistrez d'abord le reçu en PDF depuis la fenêtre ouverte, puis ajoutez-le en pièce jointe à l'e-mail.");
 }
 function selectReceiptOrder(id){const o=D.c.find(x=>String(x.id)===String(id));if(!o)return;if(o.montant_total_fcfa)$("rm_total").value=o.montant_total_fcfa;const paid=D.p.filter(p=>String(p.commande_id)===String(o.id)&&p.statut==="confirme").reduce((n,p)=>n+Number(p.montant_fcfa||0),0),total=Number($("rm_total").value||0);$("rm_balance").textContent=total?"Déjà encaissé : "+fmt(paid)+" · Reste : "+fmt(Math.max(0,total-paid)):"Saisissez le montant total convenu."}
 function filterReceiptRows(value){const q=String(value||"").toLowerCase().trim();document.querySelectorAll("[data-rm-row]").forEach(el=>{el.hidden=!!q&&!el.dataset.search.includes(q)})}
