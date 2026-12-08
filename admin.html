@@ -643,12 +643,42 @@ function shareReceiptWhatsApp(id){
  const url="https://wa.me/"+phone+"?text="+encodeURIComponent(receiptMessage(id)+"\n\nLe reçu PDF sera joint à ce message.");
  window.open(url,"_blank","noopener");
 }
-function emailReceipt(id){
+function buildReceiptPdf(d){
+ if(!window.jspdf||!window.jspdf.jsPDF)throw new Error("Le générateur PDF n'est pas disponible. Vérifiez votre connexion puis réessayez.");
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),{p,o,c,total,t,balance,kind}=d;
+ const left=18,right=192,width=right-left;let y=20;
+ doc.setFillColor(23,46,73);doc.roundedRect(14,14,182,34,3,3,"F");
+ doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(19);doc.text("DIGITAL WORLD",left,26);
+ doc.setFontSize(10);doc.text("RECU DE PAIEMENT",left,34);doc.setFont("helvetica","normal");doc.text(receiptNumber(p),left,41);
+ doc.setTextColor(45,55,65);y=60;doc.setFontSize(10);doc.text("Date : "+new Date(p.created_at||Date.now()).toLocaleString("fr-FR"),left,y);y+=12;
+ doc.setFillColor(239,245,220);doc.roundedRect(left,y-6,Math.min(90,doc.getTextWidth(kind)+12),10,2,2,"F");doc.setTextColor(82,109,19);doc.setFont("helvetica","bold");doc.text(kind,left+5,y);y+=16;
+ doc.setDrawColor(220,225,230);doc.setFillColor(250,251,252);doc.roundedRect(left,y-5,84,24,2,2,"FD");doc.roundedRect(106,y-5,84,24,2,2,"FD");
+ doc.setTextColor(104,114,125);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text("CLIENT",left+5,y+1);doc.text("PRESTATION",111,y+1);
+ doc.setTextColor(30,42,58);doc.setFont("helvetica","bold");doc.setFontSize(10);doc.text(doc.splitTextToSize(String(c.nom||"Client"),74),left+5,y+8);doc.text(doc.splitTextToSize(String(SV[o.service_slug]||p.service_slug||"Service"),74),111,y+8);
+ doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text(doc.splitTextToSize(String(c.email||c.whatsapp||""),74),left+5,y+14);doc.text("Commande : "+String(o.numero||"—"),111,y+14);y+=36;
+ doc.setTextColor(64,95,30);doc.setFont("helvetica","bold");doc.setFontSize(22);doc.text(fmt(p.montant_fcfa),left,y);y+=12;
+ const rows=[["Total convenu",total?fmt(total):"Non renseigne"],["Versements precedents",fmt(t.previous)],["Total encaisse a cette date",fmt(t.cumulative)],["Moyen de paiement",PV[p.fournisseur]||p.fournisseur||"—"],["Reference",p.reference||"—"],["Reste a payer",balance===null?"A renseigner":fmt(balance)]];
+ doc.setFontSize(10);
+ rows.forEach(([label,value])=>{doc.setDrawColor(225,229,232);doc.line(left,y,right,y);y+=7;doc.setTextColor(104,114,125);doc.setFont("helvetica","normal");doc.text(label,left,y);doc.setTextColor(30,42,58);doc.setFont("helvetica","bold");doc.text(doc.splitTextToSize(String(value),85),right,y,{align:"right"});y+=7;});
+ y+=15;doc.setTextColor(104,114,125);doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text("Merci pour votre confiance.",105,y,{align:"center"});y+=6;doc.setFont("helvetica","bold");doc.text("DIGITAL WORLD — Votre vision, notre créativité",105,y,{align:"center"});
+ return doc.output("blob");
+}
+async function emailReceipt(id){
  const d=receiptData(id);if(!d)return;
- if(!d.c.email)return alert("Aucune adresse e-mail n'est enregistrée pour ce client.");
- const subject="Votre reçu de paiement "+receiptNumber(d.p)+" — DIGITAL WORLD";
- const body=receiptMessage(id)+"\n\nVeuillez trouver le reçu PDF en pièce jointe. Vous pouvez le télécharger depuis le bouton « Télécharger le reçu » dans l'administration.";
- window.location.href="mailto:"+encodeURIComponent(d.c.email)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+ if(!d.c.email)return alert("Aucune adresse e-mail n'est enregistree pour ce client.");
+ try{
+  const subject="Votre reçu de paiement "+receiptNumber(d.p)+" — DIGITAL WORLD";
+  const blob=buildReceiptPdf(d),filename=receiptNumber(d.p)+".pdf";
+  const file=new File([blob],filename,{type:"application/pdf"});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:subject,text:receiptMessage(id)+"\n\nDestinataire : "+d.c.email});return;}
+   catch(err){if(err&&err.name==="AbortError")return;throw err;}
+  }
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  const body=receiptMessage(id)+"\n\nLe reçu PDF vient d'être téléchargé. Joignez le fichier "+filename+" à cet e-mail avant l'envoi.";
+  alert("Le PDF a été téléchargé. Votre application e-mail va s'ouvrir : ajoutez le fichier PDF téléchargé en pièce jointe.");
+  window.location.href="mailto:"+encodeURIComponent(d.c.email)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+ }catch(err){console.error("Partage du reçu impossible",err);alert("Impossible de préparer le reçu PDF. Vérifiez votre connexion et réessayez.");}
 }
 function selectReceiptOrder(id){const o=D.c.find(x=>String(x.id)===String(id));if(!o)return;if(o.montant_total_fcfa)$("rm_total").value=o.montant_total_fcfa;const paid=D.p.filter(p=>String(p.commande_id)===String(o.id)&&p.statut==="confirme").reduce((n,p)=>n+Number(p.montant_fcfa||0),0),total=Number($("rm_total").value||0);$("rm_balance").textContent=total?"Déjà encaissé : "+fmt(paid)+" · Reste : "+fmt(Math.max(0,total-paid)):"Saisissez le montant total convenu."}
 function filterReceiptRows(value){const q=String(value||"").toLowerCase().trim();document.querySelectorAll("[data-rm-row]").forEach(el=>{el.hidden=!!q&&!el.dataset.search.includes(q)})}
