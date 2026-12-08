@@ -634,24 +634,21 @@ function printReceipt(id){openReceiptPrint(id)}
 function receiptClient(id){return receiptData(id)||{}}
 function receiptMessage(id){
  const d=receiptData(id);if(!d)return "";
- return "Bonjour "+(d.c.nom||"")+",\\nVeuillez trouver ci-joint votre reçu "+receiptNumber(d.p)+" de "+fmt(d.p.montant_fcfa)+" pour la commande "+(d.o.numero||"")+" auprès de DIGITAL WORLD.\\nMerci pour votre confiance.";
+ return "Bonjour "+(d.c.nom||"")+",\nVeuillez trouver ci-joint votre reçu "+receiptNumber(d.p)+" de "+fmt(d.p.montant_fcfa)+" pour la commande "+(d.o.numero||"")+" auprès de DIGITAL WORLD.\nMerci pour votre confiance.";
 }
 function shareReceiptWhatsApp(id){
  const d=receiptData(id);if(!d)return;
- const phone=String(d.c.whatsapp||"").replace(/\\D/g,"").replace(/^0/,"225");
+ const phone=String(d.c.whatsapp||"").replace(/\D/g,"").replace(/^0/,"225");
  if(!phone)return alert("Aucun numéro WhatsApp n'est enregistré pour ce client.");
- if(!openReceiptPrint(id))return;
- window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(receiptMessage(id)),"_blank","noopener");
- alert("Dans la fenêtre du reçu, choisissez « Enregistrer au format PDF », puis joignez ce PDF dans WhatsApp.");
+ const url="https://wa.me/"+phone+"?text="+encodeURIComponent(receiptMessage(id)+"\n\nLe reçu PDF sera joint à ce message.");
+ window.open(url,"_blank","noopener");
 }
 function emailReceipt(id){
  const d=receiptData(id);if(!d)return;
  if(!d.c.email)return alert("Aucune adresse e-mail n'est enregistrée pour ce client.");
- if(!openReceiptPrint(id))return;
  const subject="Votre reçu de paiement "+receiptNumber(d.p)+" — DIGITAL WORLD";
- const body=receiptMessage(id)+"\\n\\nVeuillez trouver le reçu PDF en pièce jointe.";
+ const body=receiptMessage(id)+"\n\nVeuillez trouver le reçu PDF en pièce jointe. Vous pouvez le télécharger depuis le bouton « Télécharger le reçu » dans l'administration.";
  window.location.href="mailto:"+encodeURIComponent(d.c.email)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
- alert("Enregistrez d'abord le reçu en PDF depuis la fenêtre ouverte, puis ajoutez-le en pièce jointe à l'e-mail.");
 }
 function selectReceiptOrder(id){const o=D.c.find(x=>String(x.id)===String(id));if(!o)return;if(o.montant_total_fcfa)$("rm_total").value=o.montant_total_fcfa;const paid=D.p.filter(p=>String(p.commande_id)===String(o.id)&&p.statut==="confirme").reduce((n,p)=>n+Number(p.montant_fcfa||0),0),total=Number($("rm_total").value||0);$("rm_balance").textContent=total?"Déjà encaissé : "+fmt(paid)+" · Reste : "+fmt(Math.max(0,total-paid)):"Saisissez le montant total convenu."}
 function filterReceiptRows(value){const q=String(value||"").toLowerCase().trim();document.querySelectorAll("[data-rm-row]").forEach(el=>{el.hidden=!!q&&!el.dataset.search.includes(q)})}
