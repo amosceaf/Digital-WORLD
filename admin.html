@@ -670,13 +670,15 @@ async function emailReceipt(id){
   const subject="Votre reçu de paiement "+receiptNumber(d.p)+" — DIGITAL WORLD";
   const blob=buildReceiptPdf(d),filename=receiptNumber(d.p)+".pdf";
   const file=new File([blob],filename,{type:"application/pdf"});
+  let shared=false;
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   try{await navigator.share({files:[file],title:subject,text:receiptMessage(id)+"\n\nDestinataire : "+d.c.email});return;}
-   catch(err){if(err&&err.name==="AbortError")return;throw err;}
+   try{await navigator.share({files:[file],title:subject,text:receiptMessage(id)+"\n\nDestinataire : "+d.c.email});shared=true;}
+   catch(err){if(err&&err.name==="AbortError")return;console.warn("Partage direct indisponible, bascule vers le téléchargement.",err);}
   }
+  if(shared)return;
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-  const body=receiptMessage(id)+"\n\nLe reçu PDF vient d'être téléchargé. Joignez le fichier "+filename+" à cet e-mail avant l'envoi.";
-  alert("Le PDF a été téléchargé. Votre application e-mail va s'ouvrir : ajoutez le fichier PDF téléchargé en pièce jointe.");
+  const body=receiptMessage(id)+"\n\nLe reçu PDF a été téléchargé. Ajoutez le fichier "+filename+" en pièce jointe avant l'envoi.";
+  alert("Le reçu PDF a été téléchargé. Votre application e-mail va s'ouvrir. Dans le message, ajoutez le PDF téléchargé en pièce jointe avant d'envoyer.");
   window.location.href="mailto:"+encodeURIComponent(d.c.email)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
  }catch(err){console.error("Partage du reçu impossible",err);alert("Impossible de préparer le reçu PDF. Vérifiez votre connexion et réessayez.");}
 }
