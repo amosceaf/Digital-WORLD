@@ -328,6 +328,24 @@ html[data-admin-theme="noir"] .v2-shell .v2-chart-panel svg circle{fill:#171f2e!
 @media(max-width:760px){.rm-fields{grid-template-columns:1fr}.rm-hero{padding:17px}.rm-hero h2{font-size:22px}.rm-table{min-width:700px}.rm-panel-title{align-items:flex-start}}
 @media(max-width:480px){.rm-hero-mark{width:60px;height:60px;font-size:20px}.rm-hero-mark span{font-size:6px}.rm-form-card{padding:13px}.rm-history-head{align-items:stretch}.rm-search{width:100%}.rm-help{display:block}.rm-help b{display:block;margin-bottom:4px}}
 
+
+/* Revenus — tableaux compacts et mise en page adaptée au téléphone */
+.rev-shell{max-width:1180px;margin:0 auto 28px;color:var(--tx)}
+.rev-heading{padding:8px 2px 16px}.rev-kicker{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#78951e}
+.rev-heading h2{font-size:25px;margin:4px 0}.rev-heading p{margin:0;color:var(--mu);font-size:13px}
+.rev-panel{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:0 0 14px;min-width:0}
+.rev-panel h3{font-size:16px;margin:0 0 12px}
+.rev-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.rev-metrics>div{padding:16px;min-width:0}.rev-metrics>div+div{border-left:1px solid var(--bd)}
+.rev-metrics span{display:block;font-size:11px;color:var(--mu);font-weight:700}.rev-metrics strong{display:block;font-size:clamp(20px,4vw,28px);margin-top:7px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.rev-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rev-table{width:100%;border-collapse:collapse;font-size:13px}
+.rev-table th,.rev-table td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:middle}
+.rev-table th{font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--mu);white-space:nowrap;background:rgba(120,140,150,.07)}
+.rev-table tbody tr:last-child td{border-bottom:0}.rev-number{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:750}
+.rev-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:12px 0}
+.rev-form-grid label{display:block;font-size:12px;font-weight:700}.rev-form-grid input,.rev-form-grid select{margin-top:5px}
+@media(max-width:600px){.rev-panel{padding:13px}.rev-metrics>div{padding:13px 10px}.rev-metrics span{font-size:10px}.rev-form-grid{grid-template-columns:minmax(0,1fr);gap:4px}.rev-table{min-width:560px}.rev-heading h2{font-size:22px}}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script></head><body><main id="m"></main>
 <script>
 const SB="https://uovmmgfivqwdbvhtvykq.supabase.co",KEY="sb_publishable_NMaw8s0lm_Z1capmUmYlmw_cwwDBA38";
@@ -560,11 +578,26 @@ function cmd(){const L=D.c.filter(o=>!flt||o.statut==flt);return `<h2>Commandes<
  <a class="btn o" href="#" data-t="${esc(t)}" data-s="${esc("Votre commande "+o.numero)}" onclick="this.href='mailto:${esc(c.email)}?subject='+encodeURIComponent(this.dataset.s)+'&body='+encodeURIComponent(this.dataset.t+$('n${o.id}').value)">Répondre par e-mail</a></div>`}).join("")||'<p class="mu">Aucune commande.</p>')}
 function msgs(){return `<h2>Messages</h2>`+(D.m.map(o=>`<div class="card"><b>${esc(o.nom)}</b> ${o.lu?"":'<span class="tag">Non lu</span>'} <span class="mu">${fd(o.created_at)}</span><br><span class="mu">${esc(o.email)}</span><p>${esc(o.message)}</p><button class="btn o" onclick="upd('messages',${o.id},{lu:${!o.lu}})">${o.lu?"Marquer non lu":"Marquer lu"}</button><a class="btn" href="mailto:${esc(o.email)}?subject=${encodeURIComponent("Re: votre message — DIGITAL WORLD")}">Répondre par e-mail</a><a class="btn o" target="_blank" rel="noopener" href="https://wa.me/2250142068886?text=${encodeURIComponent("Bonjour "+o.nom+", concernant votre message envoyé à DIGITAL WORLD : "+o.message)}">Répondre sur WhatsApp</a></div>`).join("")||'<p class="mu">Aucun message.</p>')}
 function cls(){return `<h2>Clients</h2>`+(D.cl.map(c=>`<div class="card"><b>${esc(c.nom)}</b>${c.entreprise?" — "+esc(c.entreprise):""}<br><span class="mu">${esc(c.email)} · ${esc(c.whatsapp)} · ${fd(c.created_at)}</span></div>`).join("")||'<p class="mu">Aucun client.</p>')}
-function rev(){const P=paid(D),tot=P.reduce((a,x)=>a+x.montant_fcfa,0),by={};P.forEach(x=>by[x.service_slug]=(by[x.service_slug]||0)+x.montant_fcfa);
- return `<h2>Revenus</h2><div class="card"><div class="big">${fmt(tot)}</div><span class="mu">Total des paiements confirmés</span></div><div class="grid">${Object.keys(SV).map(k=>`<div class="card"><b>${SV[k]}</b><div class="big">${fmt(by[k])}</div></div>`).join("")}</div>
- <div class="card"><b>Enregistrer un paiement reçu</b><p class="mu">Saisie manuelle pour l’instant. Quand SaaS Pay sera connecté, les paiements confirmés par le prestataire s’ajouteront ici automatiquement.</p>
- <label>Commande<select id="pc">${D.c.map(o=>`<option value="${o.id}">${esc(o.numero)} — ${esc((o.clients||{}).nom)} (${esc(SV[o.service_slug])})</option>`).join("")}</select></label><div class="grid"><label>Montant (FCFA)<input id="pm" type="number" min="1"></label><label>Moyen<select id="pp">${Object.entries(PV).map(([k,x])=>`<option value="${k}">${x}</option>`).join("")}</select></label><label>Référence (facultatif)<input id="pr"></label></div><button class="btn" onclick="addPay()">Enregistrer</button></div>
- <h2>Historique</h2>`+(D.p.map(x=>{const o=D.c.find(c=>c.id==x.commande_id)||{};return `<div class="card"><b>${fmt(x.montant_fcfa)}</b> <span class="tag">${x.statut=="confirme"?"Confirmé":x.statut=="rembourse"?"Remboursé":"En attente"}</span> <span class="mu">${fd(x.created_at)}</span><br>${esc(SV[x.service_slug])} · ${esc(o.numero||"—")} · ${esc(PV[x.fournisseur])}${x.reference?" · "+esc(x.reference):""}<br>${x.statut=="confirme"?`<button class="btn o" onclick="if(confirm('Marquer comme remboursé ?'))upd('paiements',${x.id},{statut:'rembourse'})">Marquer remboursé</button>`:""}</div>`}).join("")||'<p class="mu">Aucun paiement enregistré.</p>')}
+function rev(){
+ const P=paid(D),tot=P.reduce((a,x)=>a+x.montant_fcfa,0),by={};
+ P.forEach(x=>by[x.service_slug]=(by[x.service_slug]||0)+x.montant_fcfa);
+ const metrics=[["Total encaissé",fmt(tot)],["Paiements confirmés",String(P.length)]];
+ const serviceRows=Object.keys(SV).map(k=>'<tr><td>'+esc(SV[k])+'</td><td class="rev-number">'+fmt(by[k]||0)+'</td></tr>').join("");
+ const historyRows=D.p.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).map(x=>{
+  const o=D.c.find(c=>String(c.id)===String(x.commande_id))||{};
+  const status=x.statut==="confirme"?"Confirmé":x.statut==="rembourse"?"Remboursé":"En attente";
+  return '<tr><td><b>'+fmt(x.montant_fcfa)+'</b></td><td>'+esc(SV[x.service_slug]||x.service_slug||"—")+'</td><td>'+esc(o.numero||"—")+'</td><td>'+fd(x.created_at)+'</td><td><span class="tag">'+status+'</span></td><td>'+(x.statut==="confirme"?'<button class="btn o" onclick="if(confirm(\'Marquer comme remboursé ?\'))upd(\'paiements\','+x.id+', {statut:\'rembourse\'})">Rembourser</button>':"—")+'</td></tr>';
+ }).join("");
+ return '<section class="rev-shell"><header class="rev-heading"><div><span class="rev-kicker">SUIVI FINANCIER</span><h2>Revenus</h2><p>Vue d’ensemble des paiements réellement confirmés.</p></div></header>'+
+ '<section class="rev-panel"><h3>Chiffres clés</h3><div class="rev-metrics"><div><span>Total des paiements confirmés</span><strong>'+fmt(tot)+'</strong></div><div><span>Nombre de paiements</span><strong>'+P.length+'</strong></div></div></section>'+
+ '<section class="rev-panel"><h3>Revenus par prestation</h3><div class="rev-table-wrap"><table class="rev-table"><thead><tr><th>Prestation</th><th class="rev-number">Montant encaissé</th></tr></thead><tbody>'+serviceRows+'</tbody></table></div></section>'+
+ '<section class="rev-panel"><h3>Enregistrer un paiement reçu</h3><p class="mu">Saisie manuelle pour l’instant. Les paiements confirmés par le prestataire s’ajouteront ici lorsque SaaS Pay sera connecté.</p>'+
+ '<div class="rev-form-grid"><label>Commande<select id="pc">'+D.c.map(o=>'<option value="'+o.id+'">'+esc(o.numero)+' — '+esc((o.clients||{}).nom||"Client")+' ('+esc(SV[o.service_slug]||o.service_slug||"Service")+')</option>').join("")+'</select></label>'+
+ '<label>Montant (FCFA)<input id="pm" type="number" min="1" step="1" placeholder="Ex. 25 000"></label>'+
+ '<label>Moyen de paiement<select id="pp">'+Object.entries(PV).map(([k,x])=>'<option value="'+k+'">'+x+'</option>').join("")+'</select></label>'+
+ '<label>Référence (facultatif)<input id="pr" placeholder="Référence de transaction"></label></div><button class="btn" onclick="addPay()">Enregistrer le paiement</button></section>'+
+ '<section class="rev-panel"><h3>Historique des paiements</h3><div class="rev-table-wrap"><table class="rev-table"><thead><tr><th>Montant</th><th>Prestation</th><th>Commande</th><th>Date</th><th>Statut</th><th>Action</th></tr></thead><tbody>'+(historyRows||'<tr><td colspan="6">Aucun paiement enregistré.</td></tr>')+'</tbody></table></div></section></section>';
+}
 async function addPay(){const o=D.c.find(c=>c.id==pc.value),a=Number(pm.value);if(!o||!Number.isSafeInteger(a)||a<=0)return alert("Choisissez une commande et un montant valide.");if(!confirm("Confirmer que ce paiement a réellement été reçu ?"))return;
  const r=await api("/rest/v1/paiements",{method:"POST",body:JSON.stringify({commande_id:o.id,service_slug:o.service_slug,montant_fcfa:a,fournisseur:pp.value,reference:pr.value.trim()||null,statut:"confirme"})});if(!r.ok)return alert("Enregistrement impossible. Vérifiez la référence et les règles Supabase.");
  const u=await api("/rest/v1/commandes?id=eq."+o.id,{method:"PATCH",body:JSON.stringify({paiement_statut:"paye"})});if(!u.ok)alert("Paiement enregistré, mais le statut de la commande n’a pas pu être actualisé.");load()}
