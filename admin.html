@@ -669,11 +669,13 @@ async function emailReceipt(id){
  try{
   const subject="Votre reçu de paiement "+receiptNumber(d.p)+" — DIGITAL WORLD";
   const blob=buildReceiptPdf(d),filename=receiptNumber(d.p)+".pdf";
-  const file=new File([blob],filename,{type:"application/pdf"});
+  if(!blob||!blob.size)throw new Error("Le PDF généré est vide.");
   let shared=false;
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   try{await navigator.share({files:[file],title:subject,text:receiptMessage(id)+"\n\nDestinataire : "+d.c.email});shared=true;}
-   catch(err){if(err&&err.name==="AbortError")return;console.warn("Partage direct indisponible, bascule vers le téléchargement.",err);}
+  if(typeof File!=="undefined"&&navigator.share&&navigator.canShare){
+   try{
+    const file=new File([blob],filename,{type:"application/pdf"});
+    if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:subject,text:receiptMessage(id)+"\n\nDestinataire : "+d.c.email});shared=true;}
+   }catch(err){if(err&&err.name==="AbortError")return;console.warn("Partage direct indisponible, bascule vers le téléchargement.",err);}
   }
   if(shared)return;
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
