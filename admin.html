@@ -347,6 +347,11 @@ html[data-admin-theme="noir"] .v2-shell .v2-chart-panel svg circle{fill:#171f2e!
 .rev-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:12px 0}
 .rev-form-grid label{display:block;font-size:12px;font-weight:700}.rev-form-grid input,.rev-form-grid select{margin-top:5px}
 @media(max-width:600px){.rev-panel{padding:13px}.rev-metrics>div{padding:13px 10px}.rev-metrics span{font-size:10px}.rev-form-grid{grid-template-columns:minmax(0,1fr);gap:4px}.rev-table{min-width:560px}.rev-heading h2{font-size:22px}}
+
+/* Badges de notifications sur les raccourcis du tableau de bord */
+.tile{position:relative}
+.tile-badge{position:absolute;top:12px;right:12px;z-index:2;display:inline-flex!important;align-items:center;justify-content:center;min-width:23px;height:23px;padding:0 7px;border-radius:999px;background:#c0392b;color:#fff!important;font-size:12px!important;font-weight:800;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.16)}
+.tile-badge[hidden]{display:none!important}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script></head><body><main id="m"></main>
 <script>
 const SB="https://uovmmgfivqwdbvhtvykq.supabase.co",KEY="sb_publishable_NMaw8s0lm_Z1capmUmYlmw_cwwDBA38";
@@ -354,6 +359,7 @@ const ST={nouvelle:"Nouvelle commande",attente_confirmation:"En attente de confi
 const SV={sites:"Création de sites",social:"Réseaux sociaux",design:"Design graphique",saas:"Solutions SaaS"};
 const PV={manuel:"Manuel",saaspay:"SaaS Pay",orange_money:"Orange Money",wave:"Wave",mtn_money:"MTN Money",carte:"Carte bancaire"};
 let tok=null,v="home",adminTheme="corail",selectedPartnerId=null,showAddPartnerForm=false,showPartnersList=false,D={c:[],m:[],cl:[],p:[],f:[],pf:[],t:[],r:[],s:[],partners:[],commissions:[],payouts:[],payoutHistory:[],visits:[]},flt="";
+let notificationTimer=null,notificationRefreshBusy=false;
 function applyAdminTheme(t){adminTheme=t==="noir"?"noir":"corail";document.documentElement.setAttribute("data-admin-theme",adminTheme);try{localStorage.setItem("dw_admin_theme",adminTheme)}catch(e){}}
 function initAdminTheme(){let t="corail";try{t=localStorage.getItem("dw_admin_theme")||"corail"}catch(e){}applyAdminTheme(t)}
 initAdminTheme();
@@ -369,7 +375,29 @@ async function auth(){const r=await fetch(SB+"/auth/v1/token?grant_type=password
 function out(){tok=null;try{sessionStorage.removeItem("dwt")}catch(x){}login()}
 async function start(){const r=await api("/rest/v1/rpc/devenir_admin",{method:"POST",body:"{}"});if(!r.ok)return out();if((await r.json())!==true){tok=null;return login("Accès refusé : ce compte n’est pas administrateur.")}load()}
 async function load(){const q=p=>api(p).then(r=>{if(r.status==401)throw 0;return r.json()});
- try{[D.c,D.m,D.cl,D.p,D.f,D.pf,D.t,D.r,D.s,D.partners,D.commissions,D.payouts]=await Promise.all([q("/rest/v1/commandes?select=*,clients(nom,entreprise,email,whatsapp)&order=created_at.desc"),q("/rest/v1/messages?order=created_at.desc"),q("/rest/v1/clients?order=created_at.desc"),q("/rest/v1/paiements?order=created_at.desc"),q("/rest/v1/formules?select=*,services(slug,nom)&order=service_id,ordre"),q("/rest/v1/portfolio?order=created_at.desc"),q("/rest/v1/temoignages?order=created_at.desc"),q("/rest/v1/ressources?order=created_at.desc"),q("/rest/v1/services?order=ordre"),q("/rest/v1/partenaires?order=created_at.desc"),q("/rest/v1/commissions_partenaires?select=*&order=created_at.desc"),q("/rest/v1/versements_partenaires?select=*&order=created_at.desc")]);D.payoutHistory=await q("/rest/v1/historique_versements_partenaires?select=*&order=created_at.desc");try{D.visits=[];let offset=0,more=true;while(more){const vr=await api("/rest/v1/visites_site?select=id,visitor_id,session_id,page_path,ref_code,partner_id,country,city,device_type,traffic_source,referrer_domain,visited_at&order=visited_at.desc&limit=1000&offset="+offset);if(!vr.ok){D.visitsError="Les statistiques de visites ne sont pas accessibles : "+(await vr.text()).slice(0,220);more=false;break}const batch=await vr.json();D.visits.push(...batch);more=batch.length===1000;offset+=batch.length;if(offset>=50000)more=false}if(!D.visitsError)D.visitsError=""}catch(ve){D.visits=[];D.visitsError="Impossible de récupérer les visites pour le moment."}view()}catch(x){console.error("Chargement admin:",x);login("Impossible de charger les données. Vérifiez la connexion puis reconnectez-vous.")}}
+ try{[D.c,D.m,D.cl,D.p,D.f,D.pf,D.t,D.r,D.s,D.partners,D.commissions,D.payouts]=await Promise.all([q("/rest/v1/commandes?select=*,clients(nom,entreprise,email,whatsapp)&order=created_at.desc"),q("/rest/v1/messages?order=created_at.desc"),q("/rest/v1/clients?order=created_at.desc"),q("/rest/v1/paiements?order=created_at.desc"),q("/rest/v1/formules?select=*,services(slug,nom)&order=service_id,ordre"),q("/rest/v1/portfolio?order=created_at.desc"),q("/rest/v1/temoignages?order=created_at.desc"),q("/rest/v1/ressources?order=created_at.desc"),q("/rest/v1/services?order=ordre"),q("/rest/v1/partenaires?order=created_at.desc"),q("/rest/v1/commissions_partenaires?select=*&order=created_at.desc"),q("/rest/v1/versements_partenaires?select=*&order=created_at.desc")]);D.payoutHistory=await q("/rest/v1/historique_versements_partenaires?select=*&order=created_at.desc");try{D.visits=[];let offset=0,more=true;while(more){const vr=await api("/rest/v1/visites_site?select=id,visitor_id,session_id,page_path,ref_code,partner_id,country,city,device_type,traffic_source,referrer_domain,visited_at&order=visited_at.desc&limit=1000&offset="+offset);if(!vr.ok){D.visitsError="Les statistiques de visites ne sont pas accessibles : "+(await vr.text()).slice(0,220);more=false;break}const batch=await vr.json();D.visits.push(...batch);more=batch.length===1000;offset+=batch.length;if(offset>=50000)more=false}if(!D.visitsError)D.visitsError=""}catch(ve){D.visits=[];D.visitsError="Impossible de récupérer les visites pour le moment."}view();startNotificationPolling()}catch(x){console.error("Chargement admin:",x);login("Impossible de charger les données. Vérifiez la connexion puis reconnectez-vous.")}}
+async function refreshNotificationCounts(){
+ if(!tok||document.hidden||notificationRefreshBusy)return;
+ notificationRefreshBusy=true;
+ try{
+  const [ordersRes,messagesRes]=await Promise.all([
+   api("/rest/v1/commandes?select=id&statut=eq.nouvelle"),
+   api("/rest/v1/messages?select=id&lu=eq.false")
+  ]);
+  if(!ordersRes.ok||!messagesRes.ok)return;
+  const [orders,messages]=await Promise.all([ordersRes.json(),messagesRes.json()]);
+  const next={orders:orders.length,messages:messages.length};
+  const previous=D.notificationCounts||{};
+  D.notificationCounts=next;
+  if(v==="home"&&(previous.orders!==next.orders||previous.messages!==next.messages))view();
+ }catch(e){console.warn("Actualisation des notifications impossible.",e)}
+ finally{notificationRefreshBusy=false}
+}
+function startNotificationPolling(){
+ if(notificationTimer)clearInterval(notificationTimer);
+ refreshNotificationCounts();
+ notificationTimer=setInterval(refreshNotificationCounts,30000);
+}
 const go=x=>{v=x;view()};
 const HISTORY_KEYS=["revenus","activites","messages","commissions","visites"];
 const HISTORY_LABELS={revenus:"Paiements, revenus et reçus",activites:"Commandes et activités",messages:"Messages reçus",commissions:"Commissions et versements partenaires",visites:"Statistiques des visites"};
@@ -385,7 +413,7 @@ const paid=D=>D.p.filter(x=>x.statut=="confirme");
 function view(){m.innerHTML=nav+({home,commandes:cmd,messages:msgs,clients:cls,revenus:rev,recus,tarifs,portfolio:pf,temoignages:tm,ressources:res,statistiques:stats,visites,modification,partenariats,parametres,historique}[v]||home)()}
 function home(){const n=D.c.filter(x=>x.statut=="nouvelle").length,u=D.m.filter(x=>!x.lu).length,mo=new Date().toISOString().slice(0,7),tot=paid(D).reduce((a,x)=>a+x.montant_fcfa,0),mm=paid(D).filter(x=>x.created_at.slice(0,7)==mo).reduce((a,x)=>a+x.montant_fcfa,0);
  const T=[["commandes","🧾","Commandes",`${D.c.length} au total · ${n} nouvelle(s)`],["clients","👥","Clients",`${D.cl.length} client(s)`],["messages","✉️","Messages",`${D.m.length} reçus · ${u} non lu(s)`],["revenus","💰","Revenus",`Ce mois : ${fmt(mm)}`],["recus","🧾","Receipt Manager","Avances, paiements, soldes et reçus PDF"],["statistiques","📊","Statistiques","Activité et performances du site"],["modification","✏️","Modification","Modifier les contenus et tarifs du site"],["tarifs","🏷️","Services et tarifs",`${D.f.length} formules`],["portfolio","🖼️","Portfolio",`${D.pf.length} réalisation(s)`],["temoignages","⭐","Témoignages",`${D.t.length} témoignage(s)`],["ressources","📚","Ressources",`${D.r.length} article(s)`],["partenariats","🤝","Partenariats et parrainages",`${D.partners.length} partenaire(s) · ${D.commissions.length} commission(s)`],["visites","🌍","Visites",`${(D.visits||[]).length} pages consultées · fréquentation du site`],["historique","🧹","Gestion des historiques","Réinitialiser l’affichage sans supprimer les données"],["parametres","⚙️","Paramètres","Thème et sécurité du compte administrateur"]];
- return `<div class="tiles">${T.map(t=>`<button class="tile" onclick="go('${t[0]}')"><i>${t[1]}</i><b>${t[2]}</b><span>${t[3]}</span></button>`).join("")}</div><p class="mu">Revenus confirmés au total : ${fmt(tot)}</p>`}
+ return `<div class="tiles">${T.map(t=>{const badgeCount=t[0]==="commandes"?(D.notificationCounts?.orders??n):t[0]==="messages"?(D.notificationCounts?.messages??u):0;return `<button class="tile" onclick="go('${t[0]}')"><i>${t[1]}</i><b>${t[2]}</b>${badgeCount?`<span class="tile-badge" aria-label="${badgeCount} élément(s) à traiter">${badgeCount>99?"99+":badgeCount}</span>`:""}<span>${t[3]}</span></button>`}).join("")}</div><p class="mu">Revenus confirmés au total : ${fmt(tot)}</p>`}
 
 let visitPeriod="30",visitCountry="",visitPartner="",visitFrom="",visitTo="",visitPage=1;
 function setVisitPeriod(v){visitPeriod=v;visitFrom="";visitTo="";visitPage=1;view()}
