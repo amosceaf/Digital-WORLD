@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="logo.png">
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="DIGITAL WORLD">
 <meta property="og:title" content="DIGITAL WORLD — Sites internet, boutiques en ligne et design graphique">
-<meta property="og:description" content="Sites internet dès 40 000 FCFA, boutiques en ligne dès 130 000 FCFA, logos, flyers et affiches. Agence digitale en Côte d’Ivoire.">
+<meta property="og:description" content="Sites internet dès 50 000 FCFA, boutiques en ligne de 150 000 à 230 000 FCFA, créations graphiques dès 5 000 FCFA. Agence digitale en Côte d’Ivoire.">
 <meta property="og:url" content="https://amosceaf.github.io/Digital-WORLD/"><meta property="og:image" content="https://amosceaf.github.io/Digital-WORLD/logo.png">
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="DIGITAL WORLD — Agence digitale"><meta name="twitter:image" content="https://amosceaf.github.io/Digital-WORLD/logo.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"DIGITAL WORLD","url":"https://amosceaf.github.io/Digital-WORLD/","logo":"https://amosceaf.github.io/Digital-WORLD/logo.png","telephone":"+2250142068886","areaServed":["CI","Afrique francophone"],"description":"Agence digitale : création de sites internet, boutiques en ligne et design graphique.","slogan":"Votre vision Notre expertise Votre réussite"}</script>
@@ -108,21 +108,21 @@ input[type=range]{min-height:auto;padding:0;border:0;background:transparent}
 /* ===== DONNÉES CENTRALISÉES (tarifs, services) — futur contenu administrable ===== */
 const DATA={
  sites:{nom:"Création de sites internet et boutiques en ligne",ico:"🌐",desc:"Sites internet et boutiques en ligne pour PME, commerçants et entrepreneurs.",unite:"",formules:[
-  {id:"vitrine-simple",nom:"Site vitrine simple",prix:40000,desc:"Une présence en ligne simple et efficace.",inc:["Site d’une à deux pages","Présentation de l’activité et des services","Bouton WhatsApp","Formulaire de contact","Adapté au mobile, à la tablette et à l’ordinateur","Référencement naturel de base"]},
-  {id:"professionnel",nom:"Site professionnel",prix:65000,desc:"Un site au design personnalisé pour votre entreprise.",inc:["Jusqu’à 5 pages selon le projet","Design personnalisé","Présentation détaillée des activités","Galerie photos ou réalisations","Formulaire de contact et WhatsApp","Référencement naturel de base"]},
-  {id:"avance",nom:"Site avancé",prix:95000,desc:"Un site plus complet avec des fonctionnalités en plus.",inc:["Jusqu’à 7 pages selon le projet","Design avancé","Galerie et portfolio","Formulaires personnalisés","Optimisation des performances","Accompagnement à la mise en ligne"]},
-  {id:"boutique",nom:"Boutique e-commerce",prix:130000,pre:"À partir de ",desc:"Présentez vos produits et vendez sur Internet.",inc:["Présentation de vos produits en ligne","Réception des commandes","Panier et formulaire de commande","Design adapté au mobile","Référencement naturel de base"]}],
+  {id:"vitrine-simple",nom:"Site vitrine",prix:50000,desc:"Une présence en ligne simple et efficace.",inc:["Site d’une à deux pages","Présentation de l’activité et des services","Bouton WhatsApp","Formulaire de contact","Adapté au mobile, à la tablette et à l’ordinateur","Référencement naturel de base"]},
+  {id:"professionnel",nom:"Site professionnel",prix:72000,desc:"Un site au design personnalisé pour votre entreprise.",inc:["Jusqu’à 5 pages selon le projet","Design personnalisé","Présentation détaillée des activités","Galerie photos ou réalisations","Formulaire de contact et WhatsApp","Référencement naturel de base"]},
+  {id:"avance",nom:"Site avancé",prix:115000,desc:"Un site plus complet avec des fonctionnalités en plus.",inc:["Jusqu’à 7 pages selon le projet","Design avancé","Galerie et portfolio","Formulaires personnalisés","Optimisation des performances","Accompagnement à la mise en ligne"]},
+  {id:"boutique",nom:"Boutique e-commerce",prix:150000,prixTexte:"150 000 à 230 000 FCFA",desc:"Présentez vos produits et vendez sur Internet.",inc:["Présentation de vos produits en ligne","Réception des commandes","Panier et formulaire de commande","Design adapté au mobile","Référencement naturel de base"]}],
   note:"Boutique en ligne : les fonctionnalités avancées (paiements Mobile Money, gestion avancée des stocks, options personnalisées) sont précisées dans le devis selon vos besoins. Nom de domaine, hébergement, licences et services tiers précisés dans le devis."},
  design:{nom:"Design graphique",ico:"🎨",desc:"Logos, flyers, affiches et supports visuels.",unite:"",formules:[
-  {id:"unite",nom:"Création à l’unité",prix:4500,suffixe:" / création",desc:"Une création simple.",inc:["Flyers simples","Visuels publicitaires","Visuels pour publications en ligne","Visuels promotionnels","Affiches numériques simples","Visuels publicitaires verticaux"]},
-  {id:"pack",nom:"Pack graphique",prix:15000,suffixe:" / pack",desc:"4 créations cohérentes.",inc:["4 créations graphiques simples","Déclinaisons dans plusieurs formats","Cohérence visuelle","Fichiers numériques prêts à publier"]}],
+  {id:"unite",nom:"Création à l’unité",prix:5000,suffixe:" / création",desc:"Une création simple.",inc:["Flyers simples","Visuels publicitaires","Visuels pour publications en ligne","Visuels promotionnels","Affiches numériques simples","Visuels publicitaires verticaux"]},
+  {id:"pack",nom:"Pack graphique",prix:16000,suffixe:" / pack",desc:"4 créations cohérentes.",inc:["4 créations graphiques simples","Déclinaisons dans plusieurs formats","Cohérence visuelle","Fichiers numériques prêts à publier"]}],
   note:"Logos, chartes graphiques, brochures, catalogues et supports complexes : sur devis. Impression non comprise. Retouches supplémentaires ou changements importants de brief facturables."},
 };
 const fmt=n=>n.toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," ")+" FCFA";
 const PAGES=[["accueil","Accueil"],["services","Services"],["tarifs","Tarifs"],["portfolio","Portfolio"],["ressources","Ressources"],["suivi","Suivi"],["commander","Commander"],["apropos","À propos"],["contact","Contact"]];
 let tab="sites",pre={svc:"sites",f:""},step="form",draft=null;
 
-function card(k,f){const d=DATA[k];const p=f.prix?`<div class="price">${f.pre?`<small>${f.pre}</small>`:""}${fmt(f.prix)}<small>${f.suffixe||d.unite}</small></div>`:`<span class="soon">Tarif communiqué au lancement</span>`;
+function card(k,f){const d=DATA[k];const p=f.prix?`<div class="price">${f.prixTexte||`${f.pre?`<small>${f.pre}</small>`:""}${fmt(f.prix)}<small>${f.suffixe||d.unite}</small>`}</div>`:`<span class="soon">Tarif communiqué au lancement</span>`;
  return `<div class="card"><h3>${f.nom}</h3><p>${f.desc}</p>${p}<ul>${f.inc.map(i=>`<li>${i}</li>`).join("")}</ul><button class="btn" onclick="order('${k}','${f.id}')">${f.prix&&!f.pre?"Commander":"Demander un devis"}</button></div>`}
 function order(s,f,b){pre={svc:s,f,b:b||""};step="form";go("commander")}
 
