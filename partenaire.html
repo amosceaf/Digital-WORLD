@@ -4,8 +4,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://uovmmgfivqwdbvhtvykq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Espace partenaire — DIGITAL WORLD</title>
 <style>
-:root{--bg:#f5f7ef;--sf:#fffef9;--tx:#18243b;--mu:#59657b;--bd:#dce2ec;--ac:#253a57;--gd:#b7d83b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,rgba(183,216,59,.10),transparent 42%),var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+:root{--bg:#173f99;--sf:#fff;--tx:#18243b;--mu:#59657b;--bd:#dce5f5;--ac:#173f99;--gd:#ff6b5b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,107,91,.16),transparent 42%),var(--bg);color:#fff;font:15px/1.5 "Segoe UI",Arial,sans-serif}
 main{max-width:900px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .card{background:var(--sf);border:1px solid var(--bd);border-radius:15px;padding:18px;margin:12px 0}
 h1,h2,h3{color:var(--ac);margin:0 0 10px}h1{font:700 24px Georgia,serif}h2{font-size:19px}
@@ -16,6 +16,18 @@ label{display:block;font-weight:600;font-size:13px}.btn{border:0;border-radius:1
 .btn.o{background:transparent;border:1px solid var(--bd);color:var(--ac)}.tag{display:inline-block;border-radius:99px;background:#f0f4e4;border:1px solid #d9e6b4;padding:2px 9px;font-size:12px}
 .item{border-top:1px solid var(--bd);padding:12px 0}.item:first-child{border-top:0}.big{font:800 27px Georgia,serif;color:var(--ac)}
 @media(max-width:560px){main{padding:12px}.card{padding:14px}}
+
+/* Espace partenaire — bleu roi et corail, cartes claires */
+.top{background:#102f78;border-radius:14px;padding:12px 14px}
+.top h1{color:#fff}
+.card{background:#fff;color:#18243b;border-color:#dce5f5;box-shadow:0 6px 20px rgba(8,30,82,.10)}
+h1,h2,h3{color:#173f99}
+.mu{color:#59657b}
+.metric{background:#eef3ff;border-color:#d7e2fb}
+.metric b,.big{color:#173f99}
+.btn{background:#ff6b5b;color:#fff}
+.btn.o{background:#fff;border-color:#c6d4f0;color:#173f99}
+input{background:#fff;color:#18243b;border-color:#cbd7ed}
 </style></head><body><main id="app">
 <div class="top"><h1>DIGITAL WORLD — Espace partenaire</h1><a class="btn o" href="./index.html">Retour au site</a></div>
 <div class="card"><h2>Connexion partenaire</h2><p class="mu">Cet espace est réservé à la personne enregistrée par l’administration Digital World. Utilise l’adresse e-mail communiquée à l’administrateur.</p>
@@ -37,17 +49,18 @@ async function signup(){const email=$("email").value.trim().toLowerCase(),passwo
 async function login(){const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(!email||!password)return say("Saisis ton adresse e-mail et ton mot de passe.");try{const j=await authRequest("/auth/v1/token?grant_type=password",{email,password});token=j.access_token;sessionStorage.setItem("dw_partner_token",token);await load()}catch(e){say(e.message)}}
 async function api(path,opts={}){const r=await fetch(SB+path,{...opts,headers:{apikey:KEY,Authorization:"Bearer "+token,"Content-Type":"application/json",...(opts.headers||{})}});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error(j?.message||j?.details||"Accès impossible.");return j}
 async function load(){try{const user=await api("/auth/v1/user");await api("/rest/v1/rpc/activer_compte_partenaire",{method:"POST",body:"{}"});const rows=await api("/rest/v1/partenaires?select=id,nom,email,code,telephone,actif&user_id=eq."+encodeURIComponent(user.id)+"&actif=eq.true");partner=rows?.[0];if(!partner){$("dashboard").innerHTML='<div class="card"><h2>Accès partenaire non activé</h2><p class="mu">Ce compte ne correspond pas encore à un partenaire actif. Vérifie l’adresse e-mail utilisée ou contacte Digital World.</p></div>';return}
-const [commissions,payouts,visits]=await Promise.all([
-api("/rest/v1/commissions_partenaires?select=id,client_nom,formule_nom,montant_encaisse,montant_commission,taux_commission,statut,created_at,versement_id&partenaire_id=eq."+partner.id+"&order=created_at.desc"),
+const [commissions,payouts,visits,clientCountResult]=await Promise.all([
+api("/rest/v1/commissions_partenaires?select=id,client_id,formule_nom,montant_encaisse,montant_commission,taux_commission,statut,created_at,versement_id&partenaire_id=eq."+partner.id+"&order=created_at.desc"),
 api("/rest/v1/versements_partenaires?select=id,montant_fcfa,reference_wave,note,created_at,statut_paiement,date_prevue,date_payee,date_confirmation&partenaire_id=eq."+partner.id+"&order=created_at.desc"),
-api("/rest/v1/visites_site?select=visitor_id,visited_at,page_path,country,city&partner_id=eq."+partner.id+"&order=visited_at.desc&limit=1000")
+api("/rest/v1/visites_site?select=visitor_id,visited_at,page_path,country,city&partner_id=eq."+partner.id+"&order=visited_at.desc&limit=1000"),
+api("/rest/v1/rpc/compter_clients_partenaire",{method:"POST",body:"{}"})
 ]);
-const pending=commissions.filter(x=>x.statut==="en_attente").length,earned=commissions.filter(x=>["en_attente","payee"].includes(x.statut)).length,paid=payouts.length,uniqueVisitors=new Set(visits.map(x=>x.visitor_id)).size;
+const pending=commissions.filter(x=>x.statut==="en_attente").length,earned=commissions.filter(x=>["en_attente","payee"].includes(x.statut)).length,paid=payouts.length,uniqueVisitors=new Set(visits.map(x=>x.visitor_id)).size,clientCount=Number(clientCountResult||0);
 $("dashboard").innerHTML=`<div class="card"><div class="top"><div><h2>Bonjour ${esc(partner.nom)}</h2><span class="mu">Partenaire Digital World · Code ${esc(partner.code)}</span></div><button class="btn o" onclick="logout()">Déconnexion</button></div>
-<div class="grid"><div class="metric"><span class="mu">Visiteurs uniques apportés</span><b>${uniqueVisitors}</b></div><div class="metric"><span class="mu">Pages consultées via ton lien</span><b>${visits.length}</b></div><div class="metric"><span class="mu">Commissions générées</span><b>${earned}</b></div><div class="metric"><span class="mu">En attente</span><b>${pending}</b></div><div class="metric"><span class="mu">Versements Wave</span><b>${paid}</b></div></div>
+<div class="grid"><div class="metric"><span class="mu">Clients référencés</span><b>${clientCount}</b></div><div class="metric"><span class="mu">Visiteurs uniques apportés</span><b>${uniqueVisitors}</b></div><div class="metric"><span class="mu">Pages consultées via ton lien</span><b>${visits.length}</b></div><div class="metric"><span class="mu">Commissions générées</span><b>${earned}</b></div><div class="metric"><span class="mu">En attente</span><b>${pending}</b></div><div class="metric"><span class="mu">Versements Wave</span><b>${paid}</b></div></div>
 <p class="mu">Les visites sont comptabilisées lorsque quelqu’un ouvre ton lien de parrainage. Les commissions apparaissent uniquement lorsque la totalité du montant de la commande a été encaissée et confirmée. Les taux sont affichés en pourcentage ; ouvre le détail d’une commission pour voir sa valeur en FCFA.</p></div>
 <div class="card"><h2>Ton lien de parrainage</h2><label>Lien personnel<input id="myLink" readonly value="https://amosceaf.github.io/Digital-WORLD/?ref=${encodeURIComponent(partner.code)}"></label><button class="btn" onclick="copyLink()">Copier le lien</button><p class="mu">Ton code reste associé au navigateur du visiteur sans date d’expiration. Une fois le client identifié par son e-mail lors de sa commande, son attribution est conservée dans la base de données.</p></div>
-<div class="card"><h2>Barème de tes commissions</h2><div class="item">Site vitrine : <b>2,13 %</b></div><div class="item">Site professionnel : <b>2,62 %</b></div><div class="item">Site avancé : <b>2,45 %</b></div><div class="item">Site e-commerce : <b>2,50 %</b></div><div class="item">Logo, flyer ou affiche à l’unité : <b>5,00 %</b></div><div class="item">Pack graphique : <b>5,00 %</b></div></div><div class="card"><h2>Clients et commissions</h2>${commissions.length?commissions.map(x=>`<div class="item"><b>${esc(x.client_nom)}</b> <span class="tag">${esc(x.statut)}</span><p class="mu">${esc(x.formule_nom)} · Taux appliqué : <b>${pct(x.taux_commission)}</b></p><details><summary>Voir le calcul de ma commission</summary><p>Montant encaissé : ${fmt(x.montant_encaisse)}<br>Taux appliqué : ${pct(x.taux_commission)}<br><b>Ta commission : ${fmt(x.montant_commission)}</b></p></details><div class="mu">${date(x.created_at)}</div></div>`).join(""):'<p class="mu">Aucun client commissionné pour le moment.</p>'}</div>
+<div class="card"><h2>Barème de tes commissions</h2><div class="item">Site vitrine : <b>2,13 %</b></div><div class="item">Site professionnel : <b>2,62 %</b></div><div class="item">Site avancé : <b>2,45 %</b></div><div class="item">Site e-commerce : <b>2,50 %</b></div><div class="item">Logo, flyer ou affiche à l’unité : <b>5,00 %</b></div><div class="item">Pack graphique : <b>5,00 %</b></div></div><div class="card"><h2>Clients et commissions</h2>${commissions.length?commissions.map(x=>`<div class="item"><b>${esc(x.formule_nom||"Prestation")}</b> <span class="tag">${esc(x.statut)}</span><p class="mu">${esc(x.formule_nom)} · Taux appliqué : <b>${pct(x.taux_commission)}</b></p><details><summary>Voir le calcul de ma commission</summary><p>Montant encaissé : ${fmt(x.montant_encaisse)}<br>Taux appliqué : ${pct(x.taux_commission)}<br><b>Ta commission : ${fmt(x.montant_commission)}</b></p></details><div class="mu">${date(x.created_at)}</div></div>`).join(""):'<p class="mu">Aucun client commissionné pour le moment.</p>'}</div>
 <div class="card"><h2>Historique des versements Wave</h2>${payouts.length?payouts.map(x=>`<div class="item"><b>Versement Wave</b> <span class="tag">${({planifie:"Prévu",reporte:"Reporté",paye:"Payé",annule:"Annulé"}[x.statut_paiement]||"Statut inconnu")}</span><details><summary>Afficher le montant du versement</summary><b>${fmt(x.montant_fcfa)}</b></details><p class="mu">Date prévue : ${x.date_prevue?date(x.date_prevue):"—"}<br>Date réelle du paiement : ${x.date_payee?date(x.date_payee):"—"}<br>Date de confirmation : ${x.date_confirmation?date(x.date_confirmation):"—"}<br>Référence Wave : ${esc(x.reference_wave||"En attente")}</p><span class="mu">Enregistré le ${date(x.created_at)} ${x.note?"· "+esc(x.note):""}</span></div>`).join(""):'<p class="mu">Aucun versement enregistré pour le moment.</p>'}</div>`;
 }catch(e){say(e.message)}}
 function copyLink(){const x=$("myLink");x.select();navigator.clipboard?.writeText(x.value).then(()=>say("Lien copié."),()=>say("Sélectionne et copie le lien."))}
