@@ -564,7 +564,7 @@ function renderPartnerCards(){
  const partnerPayouts=visibleHistory(D.payouts.filter(p=>String(p.partenaire_id)===String(x.id)),"commissions");
  const payoutStatus={planifie:"Prévu",reporte:"Reporté",paye:"Payé",annule:"Annulé"};
  const historyLabels={planifie:"Versement planifié",confirme:"Paiement confirmé",annule:"Paiement annulé",reporte:"Paiement reporté"};
- const clients=new Set(cs.map(z=>z.client_id||z.client_nom).filter(Boolean));
+ const clients=new Set((D.cl||[]).filter(c=>String(c.partenaire_id)===String(x.id)).map(c=>String(c.id)));
  const commissionRows=cs.length?cs.map(c=>'<div class="partner-commission"><div><b>'+esc(c.client_nom||"Client")+'</b><div class="mu">'+esc(c.formule_nom||"Prestation")+' · '+fdt(c.created_at)+'</div></div><div style="text-align:right"><b>'+pct(c.taux_commission)+'</b><div>'+fmt(c.montant_commission)+'</div><span class="tag">'+esc(c.statut)+'</span></div></div>').join(""):'<p class="mu">Aucune commission enregistrée pour ce partenaire.</p>';
  const payoutRows=partnerPayouts.length?partnerPayouts.map(p=>{
   const events=visibleHistory((D.payoutHistory||[]).filter(e=>String(e.versement_id)===String(p.id)),"commissions");
