@@ -110,7 +110,7 @@ input[type=range]{min-height:auto;padding:0;border:0;background:transparent}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .legal-doc h2{margin-top:24px}.legal-doc p,.legal-doc li{color:var(--mu)}
 @media(max-width:600px){.contract,.legal-doc{padding:14px}.contract td,.contract th{font-size:12px;padding:7px 3px}.contract-actions .btn{width:100%}}
-\n/* Flocons de neige visibles sur le fond bleu roi */
+/* Flocons de neige visibles sur le fond bleu roi */
 .dw-snow{position:fixed;inset:0;z-index:15;overflow:hidden;pointer-events:none;contain:strict;opacity:.96}
 .dw-snowflake{position:absolute;top:-10vh;left:var(--left);color:#fff;font-size:var(--size);line-height:1;text-shadow:0 0 5px rgba(255,107,91,.55),0 1px 5px rgba(0,0,0,.38);opacity:var(--alpha);animation:dwSnowFall var(--duration) linear var(--delay) infinite;will-change:transform}
 @keyframes dwSnowFall{0%{transform:translate3d(0,-10vh,0) rotate(0deg)}50%{transform:translate3d(var(--drift),50vh,0) rotate(180deg)}100%{transform:translate3d(var(--drift),112vh,0) rotate(360deg)}}
@@ -314,7 +314,8 @@ render();
 <script>
 /* Flocons décoratifs légers, non interactifs. */
 (()=>{if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const layer=document.createElement('div');layer.className='dw-snow';layer.setAttribute('aria-hidden','true');const count=window.innerWidth<600?26:44;for(let i=0;i<count;i++){const flake=document.createElement('span');flake.className='dw-snowflake';flake.textContent=i%4===0?'✧':'❄';flake.style.setProperty('--left',(Math.random()*100)+'%');flake.style.setProperty('--size',(11+Math.random()*9)+'px');flake.style.setProperty('--alpha',(0.58+Math.random()*0.38).toFixed(2));flake.style.setProperty('--duration',(12+Math.random()*16)+'s');flake.style.setProperty('--delay',(-Math.random()*28)+'s');flake.style.setProperty('--drift',(-42+Math.random()*84)+'px');layer.appendChild(flake)}document.body.appendChild(layer)})();
-</script>\n<script>
+</script>
+<script>
 /* Mesure d'audience minimale et attribution des liens partenaires. */
 (()=>{
  const endpoint='https://uovmmgfivqwdbvhtvykq.supabase.co/rest/v1/visites_site';
