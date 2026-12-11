@@ -15,7 +15,7 @@
 <meta property="og:description" content="Sites internet dès 50 000 FCFA, boutiques en ligne de 150 000 à 230 000 FCFA, créations graphiques dès 5 000 FCFA. Agence digitale en Côte d’Ivoire.">
 <meta property="og:url" content="https://amosceaf.github.io/Digital-WORLD/"><meta property="og:image" content="https://amosceaf.github.io/Digital-WORLD/logo.png">
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="DIGITAL WORLD — Agence digitale"><meta name="twitter:image" content="https://amosceaf.github.io/Digital-WORLD/logo.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"DIGITAL WORLD","url":"https://amosceaf.github.io/Digital-WORLD/","logo":"https://amosceaf.github.io/Digital-WORLD/logo.png","telephone":"+2250142068886","areaServed":["CI","Afrique francophone"],"description":"Agence digitale : création de sites internet, boutiques en ligne et design graphique.","slogan":"Votre vision Notre expertise Votre réussite"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"DIGITAL WORLD","url":"https://amosceaf.github.io/Digital-WORLD/","logo":"https://amosceaf.github.io/Digital-WORLD/logo.png","areaServed":["CI","Afrique francophone"],"description":"Agence digitale : création de sites internet, boutiques en ligne et design graphique.","slogan":"Votre vision Notre expertise Votre réussite"}</script>
 <style>
 :root{--bg:#faf6ee;--sf:#fffdf9;--tx:#14213d;--mu:#5a6378;--bd:#e7dfd0;--navy:#14284b;--co:#d9532f;--cr:#f6efe2;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -119,7 +119,7 @@ input[type=range]{min-height:auto;padding:0;border:0;background:transparent}
 <div class="mod" id="reviewMod" onclick="if(event.target===this)this.classList.remove('on')"></div>
 <div class="mod" id="mod" onclick="if(event.target===this)this.classList.remove('on')"></div>
 <button class="review-fab" type="button" aria-label="Laisser un commentaire" title="Laisser un commentaire" onclick="openReview()">✎</button>
-<div class="sp" id="sp"><div class="sp-panel"><b>Écrire au service client</b><a target="_blank" rel="noopener" href="?text=Bonjour%20DIGITAL%20WORLD%2C%20j%E2%80%99ai%20une%20question.">WhatsApp</a><a href="?subject=Demande%20DIGITAL%20WORLD">E-mail</a><a onclick="go('contact');tsp()">Message sur le site</a></div><button class="sp-btn" onclick="tsp()">Service client</button></div>
+<div class="sp" id="sp"><div class="sp-panel"><b>Écrire au service client</b><a onclick="go('contact');tsp()">Formulaire de contact</a></div><button class="sp-btn" onclick="tsp()">Service client</button></div>
 <script>
 /* ===== DONNÉES CENTRALISÉES (tarifs, services) — futur contenu administrable ===== */
 const DATA={
@@ -232,19 +232,6 @@ if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.se
 /* Améliorations du parcours de commande et informations juridiques */
 const DOMAIN_ESTIMATE_DW=10000;
 function dwFormula(service,slug){const a=DATA[service]&&DATA[service].formules;return a?(a.find(f=>f.id===slug)||a[0]):null}
-function dwOrderInfo(service,slug,choice){
- const d=DATA[service],f=dwFormula(service,slug);if(!d||!f)return "";
- const web=service==="sites",range=f.id==="boutique",price=Number(f.prix||0);
- let h='<div class="order-info"><h3>Ce que comprend cette formule</h3><p>'+esc(f.desc||d.desc)+'</p><ul>';
- (f.inc||[]).forEach(x=>h+='<li>'+esc(x)+'</li>');
- h+='</ul><h3>Estimation des dépenses</h3><ul><li><b>Création et réalisation :</b> '+(range?'150 000 à 230 000 FCFA':(price?fmt(price):'Sur devis'))+' — conception, design et travail de réalisation.</li>';
- if(web){h+='<li><b>Nom de domaine :</b> '+(choice==="new"?'environ '+fmt(DOMAIN_ESTIMATE)+' la première année':choice==="existing"?'0 FCFA supplémentaire : domaine fourni par le client':'non inclus avant confirmation')+' — adresse Internet personnalisée ; le prix réel dépend du fournisseur et de l’extension.</li><li><b>Hébergement standard :</b> 0 FCFA avec Cloudflare Pages dans les limites de l’offre gratuite.</li>'}
- h+='<li><b>Maintenance technique :</b> incluse gratuitement pendant les 4 premiers mois après livraison.</li></ul><p class="sub">Les abonnements, licences, services tiers, options particulières et renouvellements éventuels sont présentés séparément avant tout engagement. Aucun coût externe ne sera ajouté sans information préalable.</p>';
- if(web&&choice==="new"&&!range)h+='<p><b>Estimation avec domaine .com :</b> '+fmt(price+DOMAIN_ESTIMATE)+' pour la première année, sous réserve du prix réel du fournisseur.</p>';
- if(range)h+='<p><b>Important :</b> le prix exact de la boutique est confirmé par devis selon les fonctionnalités retenues.</p>';
- return h+'</div>';
-}
-function dwUpdateOrderInfo(){const s=document.getElementById("svc")?.value,f=document.getElementById("frm")?.value,c=document.getElementById("domainChoice")?.value||"undecided",b=document.getElementById("orderInfo");if(b)b.innerHTML=dwOrderInfo(s,f,c)}
 function dwContract(d){
  const f=dwFormula(d.svc,d.fs),web=d.svc==="sites",price=Number(f?.prix||0),range=f?.id==="boutique",newDomain=web&&d.domainChoice==="new",total=price+(newDomain?DOMAIN_ESTIMATE:0),deposit=range?null:Math.round(total*.35),balance=range?null:total-deposit;
  let rows='<tr><td>Conception, design, intégration, configuration, tests et main-d’œuvre — '+esc(f?.nom||d.fn)+'</td><td>'+(range?'150 000 à 230 000 FCFA':fmt(price))+'</td></tr>';
@@ -275,10 +262,10 @@ V.commander=function(){
  const sv=pre.svc,selected=dwFormula(sv,pre.f),choice=pre.domainChoice||"undecided";
  let h='<h1>Commander</h1><p class="sub">Choisissez votre prestation. Les détails de la prestation et le contrat complet seront présentés après le remplissage du formulaire, juste avant l’envoi.</p><form id="f" onsubmit="review(event)"><div class="row"><label>Service<select id="svc" onchange="pre={svc:this.value,f:\'\'};render()">';
  Object.keys(DATA).forEach(k=>h+='<option value="'+k+'" '+(k===sv?'selected':'')+'>'+esc(DATA[k].nom)+'</option>');
- h+='</select></label><label>Formule<select id="frm" onchange="dwUpdateOrderInfo()">';
+ h+='</select></label><label>Formule<select id="frm" >';
  DATA[sv].formules.forEach(f=>h+='<option value="'+esc(f.id)+'" '+(f.id===(selected?.id||'')?'selected':'')+'>'+esc(f.nom)+(f.prix?' — '+(f.pre||'')+fmt(f.prix)+(f.suffixe||DATA[sv].unite):'')+'</option>');
  h+='</select></label></div>';
- if(sv==="sites")h+='<label>Nom de domaine<select id="domainChoice" onchange="dwUpdateOrderInfo()"><option value="undecided" '+(choice==="undecided"?'selected':'')+'>Je souhaite en discuter avant de choisir</option><option value="new" '+(choice==="new"?'selected':'')+'>Je souhaite que DIGITAL WORLD s’occupe de l’achat d’un domaine .com</option><option value="existing" '+(choice==="existing"?'selected':'')+'>Je possède déjà un nom de domaine</option></select></label>';
+ if(sv==="sites")h+='<label>Nom de domaine<select id="domainChoice" ><option value="undecided" '+(choice==="undecided"?'selected':'')+'>Je souhaite en discuter avant de choisir</option><option value="new" '+(choice==="new"?'selected':'')+'>Je souhaite que DIGITAL WORLD s’occupe de l’achat d’un domaine .com</option><option value="existing" '+(choice==="existing"?'selected':'')+'>Je possède déjà un nom de domaine</option></select></label>';
  h+='<div class="row"><label>Nom et prénom<input id="nom" minlength="2" maxlength="120" required></label><label>Entreprise (facultatif)<input id="ent" maxlength="160"></label><label>E-mail<input id="mail" type="email" maxlength="200" required></label><label>Numéro WhatsApp<input id="wa" minlength="6" maxlength="40" required></label></div><label>Description du besoin<textarea id="besoin" minlength="5" maxlength="4000" rows="4" required>'+esc(pre.b||'')+'</textarea></label><label>Fichiers ou références (facultatif : images ou PDF, 3 max, 5 Mo chacun)<input id="fil" type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf"></label><div class="row"><label>Budget éventuel<input id="bud"></label><label>Délai souhaité<input id="del"></label></div><button type="button" class="btn" onclick="review(event)">Continuer vers le contrat</button></form>';
  return h;
 };
