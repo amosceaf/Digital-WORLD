@@ -405,6 +405,54 @@ html[data-admin-theme="midnight"] .v2-shell .v2-chart-panel svg circle{fill:#1b3
 .dw-snowflake{position:absolute;top:-8vh;left:var(--left);color:#dcecff;opacity:var(--alpha);font-size:var(--size);text-shadow:0 0 8px rgba(190,220,255,.35);animation:dw-snow-fall var(--duration) linear var(--delay) infinite;will-change:transform}
 @keyframes dw-snow-fall{to{transform:translate3d(var(--drift),112vh,0) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#dw-snow-layer{display:none}.dw-snowflake{animation:none}}
+
+/* Correctif final du thème nuit : contraste uniforme dans toutes les rubriques. */
+html[data-admin-theme="midnight"] #m,
+html[data-admin-theme="midnight"] #m :not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon){color:#f2f5fb}
+html[data-admin-theme="midnight"] #m .card,
+html[data-admin-theme="midnight"] #m .tile,
+html[data-admin-theme="midnight"] #m .partner-card,
+html[data-admin-theme="midnight"] #m .partner-detail,
+html[data-admin-theme="midnight"] #m .v2-shell,
+html[data-admin-theme="midnight"] #m .v2-panel,
+html[data-admin-theme="midnight"] #m .v2-chart-panel,
+html[data-admin-theme="midnight"] #m .v2-log,
+html[data-admin-theme="midnight"] #m .v2-kpi,
+html[data-admin-theme="midnight"] #m .rm-panel,
+html[data-admin-theme="midnight"] #m .rm-card,
+html[data-admin-theme="midnight"] #m .panel,
+html[data-admin-theme="midnight"] #m .section,
+html[data-admin-theme="midnight"] #m .modal-content{background:#14243d!important;color:#f2f5fb!important;border-color:#304b6b!important}
+html[data-admin-theme="midnight"] #m p,
+html[data-admin-theme="midnight"] #m li,
+html[data-admin-theme="midnight"] #m td,
+html[data-admin-theme="midnight"] #m th,
+html[data-admin-theme="midnight"] #m span,
+html[data-admin-theme="midnight"] #m small,
+html[data-admin-theme="midnight"] #m label,
+html[data-admin-theme="midnight"] #m strong,
+html[data-admin-theme="midnight"] #m b,
+html[data-admin-theme="midnight"] #m h1,
+html[data-admin-theme="midnight"] #m h2,
+html[data-admin-theme="midnight"] #m h3,
+html[data-admin-theme="midnight"] #m a:not(.btn){color:#f2f5fb!important}
+html[data-admin-theme="midnight"] #m .mu,
+html[data-admin-theme="midnight"] #m .muted,
+html[data-admin-theme="midnight"] #m .v2-empty,
+html[data-admin-theme="midnight"] #m .v2-footnote{color:#bdc9dc!important}
+html[data-admin-theme="midnight"] #m input,
+html[data-admin-theme="midnight"] #m select,
+html[data-admin-theme="midnight"] #m textarea{background:#0d1b30!important;color:#f2f5fb!important;border:1px solid #526b89!important}
+html[data-admin-theme="midnight"] #m input::placeholder,
+html[data-admin-theme="midnight"] #m textarea::placeholder{color:#aab9ce!important;opacity:1}
+html[data-admin-theme="midnight"] #m .btn{background:#ff6b5b!important;color:#101f36!important;border-color:#ff6b5b!important}
+html[data-admin-theme="midnight"] #m .btn.o{background:#203754!important;color:#f2f5fb!important;border-color:#526b89!important}
+html[data-admin-theme="midnight"] #m .btn.r{background:#b94f49!important;color:#fff!important;border-color:#b94f49!important}
+html[data-admin-theme="midnight"] #m .tag{background:#203754!important;color:#ffd2ca!important;border-color:#526b89!important}
+html[data-admin-theme="midnight"] #m .contract-approved{display:inline-flex;align-items:center;margin:7px 0;padding:4px 11px;border:1px solid #238653!important;border-radius:999px;background:#123d2c!important;color:#8ff0b2!important;font-size:12px;font-weight:800}
+html[data-admin-theme="midnight"] #m table{color:#f2f5fb!important;background:#14243d!important}
+html[data-admin-theme="midnight"] #m tr{border-color:#304b6b!important}
+
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script></head><body><main id="m"></main>
 <script>
 const SB="https://uovmmgfivqwdbvhtvykq.supabase.co",KEY="sb_publishable_NMaw8s0lm_Z1capmUmYlmw_cwwDBA38";
@@ -689,7 +737,7 @@ async function payPartnerCommissions(){
 function cmd(){const L=visibleHistory(D.c,"activites").filter(o=>!flt||o.statut==flt);return `<h2>Commandes</h2><select onchange="flt=this.value;view()"><option value="">Tous les statuts</option>${Object.entries(ST).map(([k,x])=>`<option value="${k}" ${k==flt?"selected":""}>${x}</option>`).join("")}</select>`+(L.map(o=>{const c=o.clients||{};const t=`Bonjour ${c.nom||""}, concernant votre commande ${o.numero} (DIGITAL WORLD) : `;
  return `<div class="card"><b>${esc(o.numero)}</b> <span class="tag">${esc(ST[o.statut])}</span> <span class="tag">${o.paiement_statut=="paye"?"Payé":"Non payé"}</span> <span class="mu">${fd(o.created_at)}</span>
  <p><b>${esc(c.nom)}</b>${c.entreprise?" — "+esc(c.entreprise):""}<br><span class="mu">${esc(c.email)} · ${esc(c.whatsapp)}</span></p>
- <p><b>${esc(SV[o.service_slug]||o.service_slug)}</b> · formule : ${esc(o.formule_slug||"—")}${o.solution_saas?" · "+esc(o.solution_saas):""}<br>${esc(o.besoin)}<br><span class="mu">Budget : ${esc(o.budget||"—")} · Délai : ${esc(o.delai||"—")}</span></p>${o.fichiers_affiches?.length?`<div style="margin:14px 0"><b>Fichiers joints (${o.fichiers_affiches.length})</b><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:9px">${o.fichiers_affiches.map(f=>/\.(png|jpe?g|webp|gif)$/i.test(f.name)?`<a href="${esc(f.url)}" target="_blank" rel="noopener" title="Ouvrir ${esc(f.name)}"><img src="${esc(f.url)}" alt="${esc(f.name)}" loading="lazy" style="width:150px;height:120px;object-fit:contain;border:1px solid var(--bd);border-radius:10px;background:var(--bg);padding:4px"></a>`:`<a class="btn o" href="${esc(f.url)}" target="_blank" rel="noopener">📎 ${esc(f.name)}</a>`).join("")}</div></div>`:""}
+ <p><b>${esc(SV[o.service_slug]||o.service_slug)}</b> · formule : ${esc(o.formule_slug||"—")}${o.solution_saas&&!String(o.solution_saas).startsWith("Contrat accepté le ")?" · "+esc(o.solution_saas):""}<br>${esc(String(o.besoin||"").split("\n\n--- CONTRAT ACCEPTÉ ---")[0])}${(String(o.solution_saas||"").startsWith("Contrat accepté le ")||String(o.besoin||"").includes("--- CONTRAT ACCEPTÉ ---"))?'<span class="contract-approved" role="status">✓ Approuvé</span>':""}<br><span class="mu">Budget : ${esc(o.budget||"—")} · Délai : ${esc(o.delai||"—")}</span></p>${o.fichiers_affiches?.length?`<div style="margin:14px 0"><b>Fichiers joints (${o.fichiers_affiches.length})</b><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:9px">${o.fichiers_affiches.map(f=>/\.(png|jpe?g|webp|gif)$/i.test(f.name)?`<a href="${esc(f.url)}" target="_blank" rel="noopener" title="Ouvrir ${esc(f.name)}"><img src="${esc(f.url)}" alt="${esc(f.name)}" loading="lazy" style="width:150px;height:120px;object-fit:contain;border:1px solid var(--bd);border-radius:10px;background:var(--bg);padding:4px"></a>`:`<a class="btn o" href="${esc(f.url)}" target="_blank" rel="noopener">📎 ${esc(f.name)}</a>`).join("")}</div></div>`:""}
  <label>Statut<select onchange="upd('commandes',${o.id},{statut:this.value})">${Object.entries(ST).map(([k,x])=>`<option value="${k}" ${k==o.statut?"selected":""}>${x}</option>`).join("")}</select></label>
  <label>Retour / notes pour le client<textarea id="n${o.id}" rows="2">${esc(o.notes_admin)}</textarea></label>
  <button class="btn o" onclick="upd('commandes',${o.id},{notes_admin:$('n${o.id}').value})">Enregistrer la note</button>
