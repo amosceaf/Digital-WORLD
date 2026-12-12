@@ -357,9 +357,13 @@ render();
  const getVisitorGeo=()=>{
   if(geoPromise)return geoPromise;
   try{const saved=sessionStorage.getItem('dw_visitor_geo');if(saved){const g=JSON.parse(saved);if(g&&typeof g==='object')return Promise.resolve(g)}}catch(e){}
-  geoPromise=fetch('https://ipapi.co/json/',{headers:{Accept:'application/json'},cache:'force-cache'})
-   .then(r=>{if(!r.ok)throw new Error('geo unavailable');return r.json()})
-   .then(g=>{const result={country:(g.country_name||g.country||'').toString().slice(0,100),city:(g.city||'').toString().slice(0,100)};try{sessionStorage.setItem('dw_visitor_geo',JSON.stringify(result))}catch(e){}return result})
+  const saveGeo=g=>{const result={country:(g.country_name||g.country||'').toString().slice(0,100),city:(g.city||'').toString().slice(0,100)};if(!result.country)throw new Error('country unavailable');try{sessionStorage.setItem('dw_visitor_geo',JSON.stringify(result))}catch(e){}return result};
+  geoPromise=fetch('https://ipapi.co/json/',{headers:{Accept:'application/json'},cache:'no-store'})
+   .then(r=>{if(!r.ok)throw new Error('primary geo unavailable');return r.json()})
+   .then(saveGeo)
+   .catch(()=>fetch('https://ipwho.is/',{headers:{Accept:'application/json'},cache:'no-store'}))
+   .then(g=>{if(g&&typeof g.json==='function')return g.json();return g})
+   .then(g=>{if(g&&g.success===false)throw new Error('fallback geo unavailable');return saveGeo(g)})
    .catch(()=>({country:'',city:''}));
   return geoPromise;
  };
