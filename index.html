@@ -336,10 +336,9 @@ render();
 (()=>{if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const layer=document.createElement('div');layer.className='dw-snow';layer.setAttribute('aria-hidden','true');const count=window.innerWidth<600?26:44;for(let i=0;i<count;i++){const flake=document.createElement('span');flake.className='dw-snowflake';flake.textContent=i%4===0?'✧':'❄';flake.style.setProperty('--left',(Math.random()*100)+'%');flake.style.setProperty('--size',(11+Math.random()*9)+'px');flake.style.setProperty('--alpha',(0.58+Math.random()*0.38).toFixed(2));flake.style.setProperty('--duration',(12+Math.random()*16)+'s');flake.style.setProperty('--delay',(-Math.random()*28)+'s');flake.style.setProperty('--drift',(-42+Math.random()*84)+'px');layer.appendChild(flake)}document.body.appendChild(layer)})();
 </script>
 <script>
-/* Mesure d'audience minimale et attribution des liens partenaires. */
+/* Mesure d'audience : la localisation est déterminée côté Cloudflare, sans service IP tiers. */
 (()=>{
- const endpoint='https://uovmmgfivqwdbvhtvykq.supabase.co/rest/v1/visites_site';
- const publicKey='sb_publishable_NMaw8s0lm_Z1capmUmYlmw_cwwDBA38';
+ const endpoint='https://digital-world-visits.amosceaf.workers.dev/';
  const storage=(store,key,make)=>{try{let value=store.getItem(key);if(!value){value=make();store.setItem(key,value)}return value}catch(e){return make()}};
  const randomId=()=>{try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}return 'dw-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)};
  const visitorId=storage(localStorage,'dw_visitor_id',randomId);
@@ -350,30 +349,15 @@ render();
  window.dwPartnerRef=()=>{try{return (localStorage.getItem('dw_partner_ref')||'').slice(0,40)||null}catch(e){return null}};
  const ua=navigator.userAgent||'';
  const device=/ipad|tablet|playbook|silk/i.test(ua)?'tablette':/mobile|android|iphone|ipod|windows phone/i.test(ua)?'telephone':'ordinateur';
- const referrer=(()=>{try{return document.referrer?new URL(document.referrer).hostname.replace(/^www\./,'').slice(0,180):null}catch(e){return null}})();
- const source=(()=>{if(!referrer)return 'direct';if(/google\.|bing\.|yahoo\.|duckduckgo\.|ecosia\./i.test(referrer))return 'recherche';if(/facebook\.|instagram\.|tiktok\.|youtube\.|linkedin\.|x\.com|twitter\./i.test(referrer))return 'reseaux_sociaux';return 'site_referent'})();
+ const referrer=(()=>{try{return document.referrer?new URL(document.referrer).hostname.replace(/^www\\./,'').slice(0,180):null}catch(e){return null}})();
+ const source=(()=>{if(!referrer)return 'direct';if(/google\\.|bing\\.|yahoo\\.|duckduckgo\\.|ecosia\\./i.test(referrer))return 'recherche';if(/facebook\\.|instagram\\.|tiktok\\.|youtube\\.|linkedin\\.|x\\.com|twitter\\./i.test(referrer))return 'reseaux_sociaux';return 'site_referent'})();
  let lastPath='';
- let geoPromise=null;
- const getVisitorGeo=()=>{
-  if(geoPromise)return geoPromise;
-  try{const saved=sessionStorage.getItem('dw_visitor_geo');if(saved){const g=JSON.parse(saved);if(g&&typeof g==='object'&&g.country)return Promise.resolve(g);sessionStorage.removeItem('dw_visitor_geo')}}catch(e){}
-  const saveGeo=g=>{const result={country:(g.country_name||g.country||'').toString().slice(0,100),city:(g.city||'').toString().slice(0,100)};if(!result.country)throw new Error('country unavailable');try{sessionStorage.setItem('dw_visitor_geo',JSON.stringify(result))}catch(e){}return result};
-  geoPromise=fetch('https://ipapi.co/json/',{headers:{Accept:'application/json'},cache:'no-store'})
-   .then(r=>{if(!r.ok)throw new Error('primary geo unavailable');return r.json()})
-   .then(saveGeo)
-   .catch(()=>fetch('https://ipwho.is/',{headers:{Accept:'application/json'},cache:'no-store'}))
-   .then(g=>{if(g&&typeof g.json==='function')return g.json();return g})
-   .then(g=>{if(g&&g.success===false)throw new Error('fallback geo unavailable');return saveGeo(g)})
-   .catch(()=>({country:'',city:''}));
-  return geoPromise;
- };
- const postVisit=payload=>fetch(endpoint,{method:'POST',headers:{apikey:publicKey,Authorization:'Bearer '+publicKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload),keepalive:true}).catch(()=>{});
  const send=()=>{
   const route=(location.hash||'#accueil').slice(1).replace(/[^a-z0-9_-]/gi,'').slice(0,80)||'accueil';
   const pagePath='/'+route;
   if(pagePath===lastPath)return;lastPath=pagePath;
   const payload={visitor_id:visitorId,session_id:sessionId,page_path:pagePath,ref_code:window.dwPartnerRef(),device_type:device,traffic_source:source,referrer_domain:referrer};
-  getVisitorGeo().then(geo=>postVisit({...payload,country:geo.country||null,city:geo.city||null}));
+  fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),keepalive:true}).catch(()=>{});
  };
  send();
  window.addEventListener('hashchange',()=>setTimeout(send,80));
