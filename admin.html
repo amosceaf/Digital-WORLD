@@ -453,6 +453,35 @@ html[data-admin-theme="midnight"] #m .contract-approved{display:inline-flex;alig
 html[data-admin-theme="midnight"] #m table{color:#f2f5fb!important;background:#14243d!important}
 html[data-admin-theme="midnight"] #m tr{border-color:#304b6b!important}
 
+
+/* Visites : contraste explicite des filtres, calendriers et graphiques en bleu nuit. */
+html[data-admin-theme="midnight"] #m .v2-filter,
+html[data-admin-theme="midnight"] #m .v2-kpi,
+html[data-admin-theme="midnight"] #m .v2-panel,
+html[data-admin-theme="midnight"] #m .v2-log{background:#14243b!important;color:#f5f7fc!important;border:1px solid #405674!important}
+html[data-admin-theme="midnight"] #m .v2-filter-heading h3,
+html[data-admin-theme="midnight"] #m .v2-filter-heading small,
+html[data-admin-theme="midnight"] #m .v2-filter-fields label,
+html[data-admin-theme="midnight"] #m .v2-panel-head h3,
+html[data-admin-theme="midnight"] #m .v2-panel-head p,
+html[data-admin-theme="midnight"] #m .v2-log-head h3,
+html[data-admin-theme="midnight"] #m .v2-log-head p,
+html[data-admin-theme="midnight"] #m .v2-kpi small,
+html[data-admin-theme="midnight"] #m .v2-kpi em,
+html[data-admin-theme="midnight"] #m .v2-footnote{color:#d5e0ef!important}
+html[data-admin-theme="midnight"] #m .v2-kpi strong{color:#fff!important}
+html[data-admin-theme="midnight"] #m .v2-filter-fields input,
+html[data-admin-theme="midnight"] #m .v2-filter-fields select{background:#0b192d!important;color:#fff!important;border:1px solid #607b9d!important;min-height:42px}
+html[data-admin-theme="midnight"] #m .v2-filter-fields input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:1}
+html[data-admin-theme="midnight"] #m .v2-filter-fields input::placeholder{color:#b7c7da!important}
+html[data-admin-theme="midnight"] #m .v2-periods button{background:#203754!important;color:#f2f5fb!important;border:1px solid #607b9d!important}
+html[data-admin-theme="midnight"] #m .v2-periods button.active{background:#ff8069!important;color:#17243a!important;border-color:#ff8069!important}
+html[data-admin-theme="midnight"] #m .v2-log .visit-table th,
+html[data-admin-theme="midnight"] #m .v2-log .visit-table td{background:#14243b!important;color:#f2f5fb!important;border-color:#405674!important}
+html[data-admin-theme="midnight"] #m .v2-log .visit-table tbody tr:nth-child(even) td{background:#1b2d47!important}
+html[data-admin-theme="midnight"] #m .v2-log .visit-table td small{color:#c3d1e2!important}
+html[data-admin-theme="midnight"] #m .v2-rank-name,
+html[data-admin-theme="midnight"] #m .v2-empty{color:#c3d1e2!important}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script></head><body><main id="m"></main>
 <script>
 const SB="https://uovmmgfivqwdbvhtvykq.supabase.co",KEY="sb_publishable_NMaw8s0lm_Z1capmUmYlmw_cwwDBA38";
@@ -784,26 +813,7 @@ function openReceiptPrint(id){
  const {p,o,c,total,t,balance,kind}=d;
  const w=window.open("","_blank");if(!w){alert("Autorisez les fenêtres pop-up pour télécharger ou partager le reçu.");return false;}
  const rows=[["Total convenu",total?fmt(total):"Non renseigné"],["Versements précédents",fmt(t.previous)],["Total encaissé à cette date",fmt(t.cumulative)],["Moyen de paiement",PV[p.fournisseur]||p.fournisseur||"—"],["Référence",p.reference||"—"],["Reste à payer",balance===null?"À renseigner":fmt(balance)]];
- const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(receiptNumber(p))+'</title><style>*{box-sizing:border-box}body{font:14px Arial,sans-serif;color:#1e2a3a;margin:0;padding:35px}.top{background:#172e49;color:#fff;padding:24px;border-radius:10px}.top h1{margin:0 0 8px;font-size:24px}.muted{color:#68727d}.pill{display:inline-block;background:#eff5dc;color:#526d13;padding:8px 12px;border-radius:5px;margin:22px 0}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{border:1px solid #dce1e6;border-radius:8px;padding:15px;min-height:95px}.label{font-size:11px;color:#68727d;text-transform:uppercase;margin-bottom:9px}.amount{font-size:28px;font-weight:bold;color:#405f1e;margin:22px 0}.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #e1e5e8}.row b{text-align:right}.thanks{text-align:center;margin-top:45px;color:#68727d;font-size:12px}@media print{body{padding:18mm}.top{print-color-adjust:exact;-webkit-print-color-adjust:exact}.pill{print-color-adjust:exact;-webkit-print-color-adjust:exact}}@media(max-width:520px){body{padding:18px}.cols{grid-template-columns:1fr}}
-html[data-admin-theme="midnight"] #m .v2-shell{color:#f2f5fb!important}
-html[data-admin-theme="midnight"] #m .v2-kpi,html[data-admin-theme="midnight"] #m .v2-filter,html[data-admin-theme="midnight"] #m .v2-panel,html[data-admin-theme="midnight"] #m .v2-log{background:#14243b!important;border-color:#344a67!important;color:#f2f5fb!important}
-html[data-admin-theme="midnight"] #m .v2-kpi small,html[data-admin-theme="midnight"] #m .v2-kpi em,html[data-admin-theme="midnight"] #m .v2-filter-fields label,html[data-admin-theme="midnight"] #m .v2-panel-head p,html[data-admin-theme="midnight"] #m .v2-log-head p,html[data-admin-theme="midnight"] #m .v2-footnote,html[data-admin-theme="midnight"] #m .v2-column-item small{color:#bdcce0!important}
-html[data-admin-theme="midnight"] #m .v2-kpi strong,html[data-admin-theme="midnight"] #m .v2-filter-heading h3,html[data-admin-theme="midnight"] #m .v2-log-head h3,html[data-admin-theme="midnight"] #m .v2-panel-head h3,html[data-admin-theme="midnight"] #m .v2-panel-title h3,html[data-admin-theme="midnight"] #m .v2-rank-top b{color:#f5f7fc!important}
-html[data-admin-theme="midnight"] #m .v2-filter-fields input,html[data-admin-theme="midnight"] #m .v2-filter-fields select{background:#0d1b30!important;color:#f2f5fb!important;border-color:#526b89!important}
-html[data-admin-theme="midnight"] #m .v2-periods button{background:#203754!important;color:#e7eef8!important;border-color:#526b89!important}
-html[data-admin-theme="midnight"] #m .v2-periods button.active{background:#ff8069!important;color:#17243a!important;border-color:#ff8069!important}
-html[data-admin-theme="midnight"] #m .v2-rank-name,html[data-admin-theme="midnight"] #m .v2-rank-no{color:#d7e2f0!important}
-html[data-admin-theme="midnight"] #m .v2-rank-no,html[data-admin-theme="midnight"] #m .v2-track,html[data-admin-theme="midnight"] #m .v2-log-head>span{background:#203754!important}
-html[data-admin-theme="midnight"] #m .v2-log .visit-table-wrap{border-color:#405674!important}
-html[data-admin-theme="midnight"] #m .v2-log .visit-table th,html[data-admin-theme="midnight"] #m .v2-log .visit-table td{background:#14243b!important;color:#e7eef8!important;border-color:#344a67!important}
-html[data-admin-theme="midnight"] #m .v2-log .visit-table tbody tr:nth-child(even) td{background:#192b45!important}
-html[data-admin-theme="midnight"] #m .v2-log .visit-table td strong,html[data-admin-theme="midnight"] #m .v2-country,html[data-admin-theme="midnight"] #m .v2-visitor-name{color:#fff!important}
-html[data-admin-theme="midnight"] #m .v2-log .visit-table td small,html[data-admin-theme="midnight"] #m .v2-visitor-id{display:block;color:#bdcce0!important}
-html[data-admin-theme="midnight"] #m .v2-log .visit-table code{background:#203754!important;color:#ffad98!important}
-html[data-admin-theme="midnight"] #m .v2-log .visit-table{min-width:900px}
-html[data-admin-theme="midnight"] #m .v2-head h2,html[data-admin-theme="midnight"] #m .v2-head p{color:#fff!important}
-html[data-admin-theme="midnight"] #m .v2-panel svg text{fill:#bdcce0!important}
-</style></head><body><header class="top"><h1>DIGITAL WORLD</h1><div>REÇU DE PAIEMENT</div><p>'+esc(receiptNumber(p))+'</p></header><p class="muted">Date : '+esc(new Date(p.created_at).toLocaleString("fr-FR"))+'</p><span class="pill">'+esc(kind)+'</span><div class="cols"><section class="panel"><div class="label">Client</div><b>'+esc(c.nom||"Client")+'</b><p>'+esc(c.email||c.whatsapp||"")+'</p></section><section class="panel"><div class="label">Prestation</div><b>'+esc(SV[o.service_slug]||p.service_slug||"Service")+'</b><p>Commande : '+esc(o.numero||"—")+'</p></section></div><div class="amount">'+esc(fmt(p.montant_fcfa))+'</div>'+rows.map(x=>'<div class="row"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join("")+'<p class="thanks">Merci pour votre confiance.<br><b>DIGITAL WORLD — Votre vision, notre créativité</b></p><script>window.onload=function(){setTimeout(function(){window.print()},400)};<\/script></body></html>';
+ const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(receiptNumber(p))+'</title><style>*{box-sizing:border-box}body{font:14px Arial,sans-serif;color:#1e2a3a;margin:0;padding:35px}.top{background:#172e49;color:#fff;padding:24px;border-radius:10px}.top h1{margin:0 0 8px;font-size:24px}.muted{color:#68727d}.pill{display:inline-block;background:#eff5dc;color:#526d13;padding:8px 12px;border-radius:5px;margin:22px 0}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{border:1px solid #dce1e6;border-radius:8px;padding:15px;min-height:95px}.label{font-size:11px;color:#68727d;text-transform:uppercase;margin-bottom:9px}.amount{font-size:28px;font-weight:bold;color:#405f1e;margin:22px 0}.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #e1e5e8}.row b{text-align:right}.thanks{text-align:center;margin-top:45px;color:#68727d;font-size:12px}@media print{body{padding:18mm}.top{print-color-adjust:exact;-webkit-print-color-adjust:exact}.pill{print-color-adjust:exact;-webkit-print-color-adjust:exact}}@media(max-width:520px){body{padding:18px}.cols{grid-template-columns:1fr}}</style></head><body><header class="top"><h1>DIGITAL WORLD</h1><div>REÇU DE PAIEMENT</div><p>'+esc(receiptNumber(p))+'</p></header><p class="muted">Date : '+esc(new Date(p.created_at).toLocaleString("fr-FR"))+'</p><span class="pill">'+esc(kind)+'</span><div class="cols"><section class="panel"><div class="label">Client</div><b>'+esc(c.nom||"Client")+'</b><p>'+esc(c.email||c.whatsapp||"")+'</p></section><section class="panel"><div class="label">Prestation</div><b>'+esc(SV[o.service_slug]||p.service_slug||"Service")+'</b><p>Commande : '+esc(o.numero||"—")+'</p></section></div><div class="amount">'+esc(fmt(p.montant_fcfa))+'</div>'+rows.map(x=>'<div class="row"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join("")+'<p class="thanks">Merci pour votre confiance.<br><b>DIGITAL WORLD — Votre vision, notre créativité</b></p><script>window.onload=function(){setTimeout(function(){window.print()},400)};<\/script></body></html>';
  w.document.open();w.document.write(html);w.document.close();return true;
 }
 function printReceipt(id){openReceiptPrint(id)}
