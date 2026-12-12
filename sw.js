@@ -1,4 +1,4 @@
-const CACHE_NAME = "digital-world-shell-v4";
+const CACHE_NAME = "digital-world-shell-v7";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
