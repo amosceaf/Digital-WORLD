@@ -482,6 +482,40 @@ html[data-admin-theme="midnight"] #m .v2-log .visit-table tbody tr:nth-child(eve
 html[data-admin-theme="midnight"] #m .v2-log .visit-table td small{color:#c3d1e2!important}
 html[data-admin-theme="midnight"] #m .v2-rank-name,
 html[data-admin-theme="midnight"] #m .v2-empty{color:#c3d1e2!important}
+
+/* Restauration du modèle d'administration historique, conservant les modules actuels.
+   Palette bleu nuit et corail, sans panneaux blancs. */
+:root{--bg:#0b1628;--sf:#13233b;--tx:#f2f6ff;--mu:#bdc9dc;--bd:#304563;--ac:#f2f6ff;--gd:#ff8069;color-scheme:dark}
+html,body{background:#0b1628!important;color:#f2f6ff!important}
+body{background:radial-gradient(ellipse at 50% 0%,rgba(255,128,105,.09),transparent 42%),#0b1628!important}
+html[data-admin-theme="midnight"] #m .card,
+html[data-admin-theme="midnight"] #m .tile,
+html[data-admin-theme="midnight"] #m .panel,
+html[data-admin-theme="midnight"] #m .partner-card,
+html[data-admin-theme="midnight"] #m .partner-detail,
+html[data-admin-theme="midnight"] #m .rev-panel,
+html[data-admin-theme="midnight"] #m .v2-log,
+html[data-admin-theme="midnight"] #m .v2-kpi,
+html[data-admin-theme="midnight"] #m .v2-filter,
+html[data-admin-theme="midnight"] #m .v2-filter-fields,
+html[data-admin-theme="midnight"] #m .v2-rank,
+html[data-admin-theme="midnight"] #m .stat-card{background:#13233b!important;color:#f2f6ff!important;border-color:#304563!important}
+html[data-admin-theme="midnight"] #m h1,
+html[data-admin-theme="midnight"] #m h2,
+html[data-admin-theme="midnight"] #m h3,
+html[data-admin-theme="midnight"] #m b,
+html[data-admin-theme="midnight"] #m label,
+html[data-admin-theme="midnight"] #m .tile span,
+html[data-admin-theme="midnight"] #m .mu,
+html[data-admin-theme="midnight"] #m .muted{color:#d5e0ef!important}
+html[data-admin-theme="midnight"] #m input,
+html[data-admin-theme="midnight"] #m select,
+html[data-admin-theme="midnight"] #m textarea{background:#0b192d!important;color:#f2f6ff!important;border-color:#526b89!important}
+html[data-admin-theme="midnight"] #m input::placeholder,
+html[data-admin-theme="midnight"] #m textarea::placeholder{color:#aebfd4!important}
+html[data-admin-theme="midnight"] #m table th,
+html[data-admin-theme="midnight"] #m table td{color:#f2f6ff!important;border-color:#304563!important}
+html[data-admin-theme="midnight"] #m .partner-card.selected{background:#203754!important;border-color:#ff8069!important}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script></head><body><main id="m"></main>
 <script>
 const SB="https://uovmmgfivqwdbvhtvykq.supabase.co",KEY="sb_publishable_NMaw8s0lm_Z1capmUmYlmw_cwwDBA38";
