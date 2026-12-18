@@ -530,6 +530,7 @@ const api=(p,o={})=>fetch(SB+p,{...o,headers:{apikey:KEY,Authorization:"Bearer "
 const SAAS_API="https://dw-finance-api.amosceaf.workers.dev";
 const saasApi=(p,o={})=>fetch(SAAS_API+"/api/platform-admin"+p,{...o,headers:{Authorization:"Bearer "+(tok||""),"Content-Type":"application/json",...(o.headers||{})}});
 const $=i=>document.getElementById(i);
+function toggleAdminMenu(force){const sidebar=$("dwAdminSidebar"),shade=document.querySelector(".dw-menu-shade");if(!sidebar||!shade)return;const open=typeof force==="boolean"?force:!sidebar.classList.contains("open");sidebar.classList.toggle("open",open);shade.classList.toggle("open",open)}
 function login(msg=""){adminSpace="chooser";m.innerHTML=`<div class="card" style="max-width:420px;margin:60px auto"><h1>Administration</h1><p class="mu">Connectez-vous pour accéder à vos espaces d’administration.</p><input id="e" type="email" placeholder="E-mail" autocomplete="username"><input id="p" type="password" placeholder="Mot de passe" autocomplete="current-password"><button class="btn" onclick="auth()">Se connecter</button><p class="mu" id="msg">${esc(msg)}</p></div>`}
 async function auth(){const r=await fetch(SB+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email:e.value,password:p.value})});const j=await r.json();
  if(!r.ok||!j.access_token)return msg.textContent="E-mail ou mot de passe incorrect.";tok=j.access_token;try{sessionStorage.setItem("dwt",tok)}catch(x){}start()}
