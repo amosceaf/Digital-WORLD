@@ -587,9 +587,8 @@ function startNotificationPolling(){
  notificationTimer=setInterval(refreshNotificationCounts,30000);
 }
 const go=x=>{
- if(x==="saas"){alert("L’administration SaaS possède son propre espace.");return}
+ if(x==="saas"){chooseAdmin("saas");return}
  v=x;
- if(x==="saas")loadSaasAdmin();
  if(x==="commandes"){markOrdersSeen();refreshNotificationCounts()}
  if(x==="messages")markMessagesRead();
  view();
