@@ -1,7 +1,7 @@
 create or replace function public.inscrire_partenaire(p_nom text, p_telephone text default null)
 returns text
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $function$
 declare
@@ -44,7 +44,6 @@ begin
     return v_code;
   end if;
 
-  -- Generate a unique referral code without changing existing codes.
   loop
     v_code := 'DW' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10));
     exit when not exists (
@@ -54,7 +53,7 @@ begin
 
   insert into public.partenaires (nom, email, telephone, code, user_id, actif)
   values (trim(p_nom), v_email, nullif(trim(coalesce(p_telephone, '')), ''), v_code, v_uid, true)
-  returning id into v_id;
+  returning id, code into v_id, v_code;
 
   return v_code;
 end;
@@ -64,5 +63,15 @@ revoke all on function public.inscrire_partenaire(text, text) from public;
 revoke all on function public.inscrire_partenaire(text, text) from anon;
 grant execute on function public.inscrire_partenaire(text, text) to authenticated;
 
-comment on function public.inscrire_partenaire(text, text) is
-'Creates or claims the authenticated user own Digital World partner profile. Preserves existing admin-created partner records and referral codes.';
+grant insert on public.partenaires to authenticated;
+drop policy if exists partenaires_register_self on public.partenaires;
+create policy partenaires_register_self
+on public.partenaires
+for insert
+to authenticated
+with check (
+  user_id = (select auth.uid())
+  and lower(email) = lower((select auth.jwt() ->> 'email'))
+  and actif = true
+  and length(trim(nom)) between 2 and 120
+);
