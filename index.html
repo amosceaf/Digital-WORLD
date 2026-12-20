@@ -313,8 +313,9 @@ confirmOrder=async function(b){
    if(!r.ok)throw new Error("Échec du transfert du fichier "+f.name+" (HTTP "+r.status+") "+await r.text());
    paths.push(p);
   }
-  const acceptedAt=new Date().toISOString(),acceptedText=dwContract(d).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
-  const recordedNeed=d.besoin+"\n\n--- CONTRAT ACCEPTÉ ---\nDate d’acceptation (horodatage navigateur) : "+acceptedAt+"\nChoix du domaine : "+d.domainChoice+"\n"+acceptedText;
+  const acceptedAt=new Date().toISOString();
+  // Le contrat est accepté dans l’interface. On conserve son horodatage et le choix du domaine dans solution_saas ; le champ besoin reste limité à 4 000 caractères comme l’exige la fonction SQL.
+  const recordedNeed=d.besoin;
   d.ref=await rpc("passer_commande",{p_nom:d.nom,p_entreprise:d.ent,p_email:d.mail,p_whatsapp:d.wa,p_service:d.svc,p_formule:d.fs,p_besoin:recordedNeed,p_budget:d.budget,p_delai:d.delai,p_solution:"Contrat accepté le "+acceptedAt+"; domaine : "+d.domainChoice,p_fichiers:paths,p_ref:dwPartnerRef(),p_quantite:1});
   step="done";render();
  }catch(err){b.disabled=false;b.textContent="Confirmer la commande";alert("Échec de l’envoi : "+(err&&err.message?err.message:"erreur inconnue")+". Vous pouvez réessayer ou nous contacter sur WhatsApp.")}
