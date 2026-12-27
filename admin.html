@@ -1082,5 +1082,5 @@ async function addT(){if(!ta.value.trim()||!tt.value.trim())return;const r=await
 async function upd(t,id,b){const r=await api(`/rest/v1/${t}?id=eq.${id}`,{method:"PATCH",body:JSON.stringify(b)});if(!r.ok)alert("Modification impossible.");load()}
 async function del(t,id){if(!confirm("Supprimer définitivement ?"))return;const r=await api(`/rest/v1/${t}?id=eq.${id}`,{method:"DELETE"});if(!r.ok)alert("Suppression impossible.");load()}
 try{tok=sessionStorage.getItem("dwt")}catch(x){}tok?start():login();
-</script><script>(()=>{if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const layer=document.createElement('div');layer.id='dw-snow-layer';layer.setAttribute('aria-hidden','true');const count=window.innerWidth<600?22:38;for(let i=0;i<count;i++){const f=document.createElement('span');f.className='dw-snowflake';f.textContent=['❅','❆','❄','✻','✼'][i%5];f.style.setProperty('--left',(Math.random()*100)+'%');f.style.setProperty('--size',(13+Math.random()*10)+'px');f.style.setProperty('--alpha',(0.48+Math.random()*0.4).toFixed(2));f.style.setProperty('--duration',(15+Math.random()*18)+'s');f.style.setProperty('--delay',(-Math.random()*30)+'s');f.style.setProperty('--drift',(-38+Math.random()*76)+'px');layer.appendChild(f)}document.body.appendChild(layer)})();</script>
+</script>
 </body></html>
