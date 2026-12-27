@@ -401,11 +401,6 @@ html[data-admin-theme="midnight"] .v2-head,html[data-admin-theme="midnight"] .vi
 html[data-admin-theme="midnight"] .v2-head *,html[data-admin-theme="midnight"] .visits-hero *,html[data-admin-theme="midnight"] .rm-hero *{color:#f2f5fb!important}
 html[data-admin-theme="midnight"] .v2-shell .v2-chart-panel svg text{fill:#cbd7e8!important}
 html[data-admin-theme="midnight"] .v2-shell .v2-chart-panel svg circle{fill:#1b304c!important}
-#dw-snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:85;contain:strict}
-.dw-snowflake{position:absolute;top:-8vh;left:var(--left);color:#eef7ff;opacity:var(--alpha);font-size:var(--size);font-weight:600;line-height:1;text-shadow:0 0 10px rgba(205,230,255,.75),0 0 18px rgba(180,215,255,.35);animation:dw-snow-fall var(--duration) linear var(--delay) infinite;will-change:transform}
-@keyframes dw-snow-fall{to{transform:translate3d(var(--drift),112vh,0) rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#dw-snow-layer{display:none}.dw-snowflake{animation:none}}
-
 /* Correctif final du thème nuit : contraste uniforme dans toutes les rubriques. */
 html[data-admin-theme="midnight"] #m,
 html[data-admin-theme="midnight"] #m :not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon){color:#f2f5fb}
