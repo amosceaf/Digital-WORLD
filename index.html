@@ -128,11 +128,11 @@ input::placeholder,textarea::placeholder{color:#9cacc4!important}input:focus,sel
 .contract-accept{background:#1b304c!important;color:#f2f5fb!important;border-color:#405675!important}.contract-accept.accepted{background:#183c3a!important;color:#d7f4e9!important;border-color:#3b9b7b!important}
 .contract td,.contract th{color:#e5ecf7!important;border-color:#405675!important}.soon{background:#51352f!important;color:#ffd2c8!important}.mod{background:#050c18e8!important}.review-fab{background:#ff6b5b!important;color:#081426!important;border-color:#ff8b7e!important}.review-fab svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-/* Décor immersif Nouvel An — arrière-plan continu sur toute la page */
-html,body{min-height:100%;background:#071426!important}
-body{position:relative;isolation:isolate;background-color:#071426!important}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(5,14,29,.70),rgba(5,14,29,.78)),url('./new-year-2027.svg');background-size:cover;background-position:center;background-repeat:no-repeat}
-@media(max-width:700px){body::before{background-position:center center;background-size:cover}}
+
+/* Nouvel An immersif : fond plein écran, fixe pendant toute la navigation */
+html{min-height:100%;background:#071426!important}
+body{min-height:100vh!important;background-color:#071426!important;background-image:linear-gradient(rgba(5,14,29,.48),rgba(5,14,29,.62)),url('./new-year-2027.svg')!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important;isolation:auto!important}
+main#app{background:transparent!important}.hero{background-color:rgba(5,16,35,.64)!important;background-image:linear-gradient(110deg,rgba(5,16,35,.72),rgba(5,16,35,.38))!important}
 </style>
 </head>
 <body>
