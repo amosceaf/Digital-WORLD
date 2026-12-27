@@ -116,7 +116,7 @@ input[type=range]{min-height:auto;padding:0;border:0;background:transparent}
 :root{--bg:#0b1628;--sf:#14243d;--tx:#f2f5fb;--mu:#bdc9dc;--bd:#30445f;--navy:#101f36;--co:#ff6b5b;--cr:#243954}
 body{background:#0b1628!important;color:#f2f5fb!important}header,nav{background:#081426!important}nav a{color:#f2f5fb!important}
 .bg{background:#14243d!important;border-color:#405675!important}.bg span{background:#f2f5fb!important}.lg{background:#14243d!important;box-shadow:0 0 0 1px #405675,0 3px 12px #0008!important}
-.hero{background:linear-gradient(90deg,rgba(5,16,35,.91),rgba(5,16,35,.40)),url('./new-year-2027.svg') center/cover no-repeat!important;color:#f2f5fb!important;min-height:440px;display:flex;flex-direction:column;justify-content:center}.dw-newyear-heading{font:800 clamp(26px,5vw,48px)/1.1 Georgia,serif;letter-spacing:.08em;color:#ffe5a5;text-shadow:0 3px 18px #000;margin:0 0 22px}.dw-newyear-heading span{display:block;font:900 clamp(48px,9vw,88px)/1 Arial,sans-serif;letter-spacing:.16em;color:#fff4d7;margin-top:8px}.hero-line:nth-child(1),.hero-line:nth-child(3){color:#ff806f!important}.hero-line:nth-child(2){color:#f2f5fb!important}
+.hero{background:linear-gradient(90deg,rgba(5,16,35,.91),rgba(5,16,35,.40)),linear-gradient(110deg,rgba(5,16,35,.92),rgba(5,16,35,.72))!important;color:#f2f5fb!important;min-height:440px;display:flex;flex-direction:column;justify-content:center}.dw-newyear-heading{font:800 clamp(26px,5vw,48px)/1.1 Georgia,serif;letter-spacing:.08em;color:#ffe5a5;text-shadow:0 3px 18px #000;margin:0 0 22px}.dw-newyear-heading span{display:block;font:900 clamp(48px,9vw,88px)/1 Arial,sans-serif;letter-spacing:.16em;color:#fff4d7;margin-top:8px}.hero-line:nth-child(1),.hero-line:nth-child(3){color:#ff806f!important}.hero-line:nth-child(2){color:#f2f5fb!important}
 h1,h2,h3,.card h3,.price,.contract-total,.contract h2,.contract h3,.order-info h3,.legal-doc h2,.mbox h2{color:#f2f5fb!important}
 .sub,footer,.legal-links a{color:#c4d0e2!important}.card,.order-info,.legal-doc,.contract,.ok,form,.sp-panel,.mbox{background:#14243d!important;color:#f2f5fb!important;border-color:#344b69!important}
 .card p,.legal-doc p,.legal-doc li,.card ul,.card li,.note,.price small,.steps .st{color:#c1cee0!important}
@@ -127,6 +127,12 @@ input::placeholder,textarea::placeholder{color:#9cacc4!important}input:focus,sel
 .sp-btn{background:#ff6b5b!important;color:#101f36!important}.sp-panel b,.sp-panel a{color:#f2f5fb!important}.sp-panel a:hover{background:#29415f!important}
 .contract-accept{background:#1b304c!important;color:#f2f5fb!important;border-color:#405675!important}.contract-accept.accepted{background:#183c3a!important;color:#d7f4e9!important;border-color:#3b9b7b!important}
 .contract td,.contract th{color:#e5ecf7!important;border-color:#405675!important}.soon{background:#51352f!important;color:#ffd2c8!important}.mod{background:#050c18e8!important}.review-fab{background:#ff6b5b!important;color:#081426!important;border-color:#ff8b7e!important}.review-fab svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Décor immersif Nouvel An — arrière-plan continu sur toute la page */
+html,body{min-height:100%;background:#071426!important}
+body{position:relative;isolation:isolate;background-color:#071426!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(5,14,29,.70),rgba(5,14,29,.78)),url('./new-year-2027.svg');background-size:cover;background-position:center;background-repeat:no-repeat}
+@media(max-width:700px){body::before{background-position:center center;background-size:cover}}
 </style>
 </head>
 <body>
