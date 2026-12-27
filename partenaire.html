@@ -37,7 +37,13 @@ body{background:radial-gradient(ellipse at 50% 0%,rgba(255,107,91,.12),transpare
 input{background:#0d1b30!important;color:#f2f5fb!important;border-color:#405675!important}input::placeholder{color:#9cacc4!important}
 .btn{background:#ff6b5b!important;color:#101f36!important}.btn.o{background:#1b304c!important;color:#f2f5fb!important;border-color:#526b89!important}
 .tag{background:#203754!important;color:#ffd5ce!important;border-color:#405675!important}.item{border-color:#304b6b!important;color:#e4ebf6!important}
-body{background-image:linear-gradient(rgba(5,14,29,.91),rgba(5,14,29,.95)),url('./new-year-2027.svg')!important;background-size:cover!important;background-position:center top!important;background-attachment:fixed!important}
+
+
+/* Décor immersif Nouvel An — arrière-plan continu sur toute la page */
+html,body{min-height:100%;background:#071426!important}
+body{position:relative;isolation:isolate;background-color:#071426!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(5,14,29,.70),rgba(5,14,29,.78)),url('./new-year-2027.svg');background-size:cover;background-position:center;background-repeat:no-repeat}
+@media(max-width:700px){body::before{background-position:center center;background-size:cover}}
 </style></head><body><main id="app">
 <div class="top"><h1>DIGITAL WORLD — Espace partenaire</h1><a class="btn o" href="./index.html">Retour au site</a></div>
 <div class="card" id="authCard"><h2>Rejoindre le programme partenaire</h2><p class="mu">Crée gratuitement ton espace partenaire. L’inscription est automatique : aucun parrainage préalable ni validation manuelle de l’administration n’est nécessaire. Si la confirmation e-mail est activée, confirme simplement ton adresse avant de te connecter.</p>
